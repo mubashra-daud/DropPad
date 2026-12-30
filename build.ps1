@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Builds, tests, and packages a self-contained Windows release of DropPad.
 #>
@@ -21,14 +21,14 @@ New-Item -ItemType Directory -Path $DistDir -Force | Out-Null
 
 if (-not $SkipTests) {
     Write-Host "==> Running Core & Media unit test suites..." -ForegroundColor Cyan
-    dotnet test "$RepoRoot\tests\DropShelf.Core.Tests\DropShelf.Core.Tests.csproj" -c $Configuration
+    dotnet test "$RepoRoot\tests\DropPad.Core.Tests\DropPad.Core.Tests.csproj" -c $Configuration
     if ($LASTEXITCODE -ne 0) { throw "Core tests failed." }
-    dotnet test "$RepoRoot\tests\DropShelf.Media.Tests\DropShelf.Media.Tests.csproj" -c $Configuration
+    dotnet test "$RepoRoot\tests\DropPad.Media.Tests\DropPad.Media.Tests.csproj" -c $Configuration
     if ($LASTEXITCODE -ne 0) { throw "Media tests failed." }
 }
 
 Write-Host "==> Publishing self-contained DropPad ($Runtime, $Configuration)..." -ForegroundColor Cyan
-dotnet publish "$RepoRoot\src\DropShelf.App\DropShelf.App.csproj" `
+dotnet publish "$RepoRoot\src\DropPad.App\DropPad.App.csproj" `
     -c $Configuration `
     -r $Runtime `
     --self-contained true `

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/DropShelf.App/Assets/DropPad.png" width="96" height="96" alt="DropPad Icon" />
+  <img src="src/DropPad.App/Assets/DropPad.png" width="96" height="96" alt="DropPad Icon" />
 </p>
 
 <h1 align="center">DropPad</h1>
@@ -44,12 +44,12 @@ Requires **.NET 10 SDK** on Windows 10/11:
 .\tools\CompressionTools\fetch-tools.ps1
 
 # Run unit tests (36 tests across Core & Media)
-dotnet test DropShelf.sln
+dotnet test DropPad.sln
 
 # Build portable ZIP & SHA256SUMS (plus Inno Setup installer if ISCC is installed)
 .\build.ps1
 
 # Or install directly per-user to %LOCALAPPDATA%\Programs\DropPad with Start Menu & Desktop shortcuts
-dotnet publish src\DropShelf.App\DropShelf.App.csproj -c Release -o publish\DropPad
+dotnet publish src\DropPad.App\DropPad.App.csproj -c Release -o publish\DropPad
 .\install-droppad.ps1
 ```
