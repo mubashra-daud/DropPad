@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
@@ -14,15 +15,15 @@ public partial class QuickPreviewWindow : Window
 {
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".png", ".jpg", ".jpeg", ".jfif", ".jpe", ".bmp", ".gif", ".webp", ".ico", ".tif", ".tiff", ".avif", ".heic", ".heif"
+        ".png", ".jpg", ".jpeg", ".jfif", ".jpe", ".bmp", ".gif", ".webp", ".ico", ".tif", ".tiff", ".avif", ".heic", ".heif", ".jxr", ".wdp"
     };
 
     private static readonly HashSet<string> TextExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".txt", ".md", ".json", ".xml", ".yaml", ".yml", ".csv", ".log", ".ini", ".toml",
-        ".cs", ".xaml", ".csproj", ".sln", ".py", ".js", ".ts", ".jsx", ".tsx", ".html",
-        ".css", ".scss", ".ps1", ".sh", ".bat", ".cmd", ".sql", ".swift", ".c", ".cpp",
-        ".h", ".hpp", ".rs", ".go", ".java", ".kt", ".rb", ".php", ".gitignore", ".env"
+        ".txt", ".md", ".markdown", ".json", ".jsonl", ".xml", ".yaml", ".yml", ".csv", ".tsv", ".log", ".ini", ".cfg", ".conf", ".toml", ".properties",
+        ".cs", ".xaml", ".csproj", ".sln", ".fs", ".vb", ".py", ".ipynb", ".r", ".rmd", ".qmd", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx", ".vue", ".svelte",
+        ".html", ".htm", ".css", ".scss", ".less", ".svg", ".ps1", ".psm1", ".sh", ".bash", ".zsh", ".bat", ".cmd", ".sql", ".swift", ".c", ".cpp", ".cc",
+        ".h", ".hpp", ".rs", ".go", ".java", ".kt", ".kts", ".gradle", ".rb", ".php", ".dart", ".lua", ".pl", ".tex", ".bib", ".dockerfile", ".gitignore", ".env"
     };
 
     private const int MaxTextPreviewBytes = 32 * 1024;
@@ -104,15 +105,39 @@ public partial class QuickPreviewWindow : Window
 
             if (item.Kind == ShelfItemKind.Directory)
             {
-                MetadataText.Text = $"Folder • Modified {GetModifiedText(path)}";
-                await LoadThumbnailPreviewAsync(path);
+                var entries = ReadDirectoryPreview(path, out int totalCount);
+                MetadataText.Text = $"Folder • {totalCount} item{(totalCount == 1 ? "" : "s")} • Modified {GetModifiedText(path)}";
+                if (entries.Count > 0)
+                {
+                    StackItemsList.ItemsSource = entries;
+                    StackPreviewScroller.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    await LoadThumbnailPreviewAsync(path);
+                }
             }
             else
             {
                 string ext = Path.GetExtension(path);
-                MetadataText.Text = $"{ByteSizeFormatter.Format(item.SizeBytes)} • Modified {GetModifiedText(path)}";
+                string extTag = string.IsNullOrEmpty(ext) ? "File" : ext.TrimStart('.').ToUpperInvariant();
+                MetadataText.Text = $"{extTag} • {ByteSizeFormatter.Format(item.SizeBytes)} • Modified {GetModifiedText(path)}";
 
-                if (ImageExtensions.Contains(ext))
+                if (PdfThumbnailProvider.IsPdfPath(path))
+                {
+                    var (pdfImg, pages) = await PdfThumbnailProvider.RenderFirstPageAsync(path, targetWidth: 520);
+                    if (pdfImg is not null)
+                    {
+                        PreviewImage.Source = pdfImg;
+                        PreviewImage.Visibility = Visibility.Visible;
+                        MetadataText.Text = $"PDF • {pages} page{(pages == 1 ? "" : "s")} • {ByteSizeFormatter.Format(item.SizeBytes)}";
+                    }
+                    else
+                    {
+                        await LoadThumbnailPreviewAsync(path);
+                    }
+                }
+                else if (ImageExtensions.Contains(ext))
                 {
                     OcrBtn.Visibility = Visibility.Visible;
                     if (TryLoadImagePreview(path, out var bmp, out int origW, out int origH))
@@ -121,7 +146,7 @@ public partial class QuickPreviewWindow : Window
                         PreviewImage.Visibility = Visibility.Visible;
                         if (origW > 0 && origH > 0)
                         {
-                            MetadataText.Text = $"{origW} × {origH} px • {ByteSizeFormatter.Format(item.SizeBytes)}";
+                            MetadataText.Text = $"{extTag} • {origW} × {origH} px • {ByteSizeFormatter.Format(item.SizeBytes)}";
                         }
                     }
                     else
@@ -129,7 +154,21 @@ public partial class QuickPreviewWindow : Window
                         await LoadThumbnailPreviewAsync(path);
                     }
                 }
-                else if (TextExtensions.Contains(ext))
+                else if (ext.Equals(".zip", StringComparison.OrdinalIgnoreCase))
+                {
+                    var zipEntries = ReadZipPreview(path, out int totalZipEntries);
+                    MetadataText.Text = $"ZIP Archive • {totalZipEntries} entr{(totalZipEntries == 1 ? "y" : "ies")} • {ByteSizeFormatter.Format(item.SizeBytes)}";
+                    if (zipEntries.Count > 0)
+                    {
+                        StackItemsList.ItemsSource = zipEntries;
+                        StackPreviewScroller.Visibility = Visibility.Visible;
+                    }
+                    else
+                    {
+                        await LoadThumbnailPreviewAsync(path);
+                    }
+                }
+                else if (TextExtensions.Contains(ext) || IsLikelyPlainTextFile(path))
                 {
                     TextPreviewBlock.Text = ReadTextSnippet(path);
                     TextPreviewScroller.Visibility = Visibility.Visible;
@@ -158,7 +197,7 @@ public partial class QuickPreviewWindow : Window
 
     private async Task LoadThumbnailPreviewAsync(string path)
     {
-        var thumb = await ShellThumbnailProvider.GetThumbnailAsync(path, pixelSize: 256, thumbnailOnlyFirst: true);
+        var thumb = await ShellThumbnailProvider.GetThumbnailAsync(path, pixelSize: 320, thumbnailOnlyFirst: true);
         if (thumb is not null)
         {
             PreviewImage.Source = thumb;
@@ -172,6 +211,100 @@ public partial class QuickPreviewWindow : Window
                 PreviewImage.Source = icon;
                 PreviewImage.Visibility = Visibility.Visible;
             }
+        }
+    }
+
+    private static List<string> ReadDirectoryPreview(string folderPath, out int totalCount)
+    {
+        totalCount = 0;
+        var list = new List<string>();
+        try
+        {
+            var all = Directory.EnumerateFileSystemEntries(folderPath).ToList();
+            totalCount = all.Count;
+            foreach (var entry in all.Take(40))
+            {
+                bool isDir = Directory.Exists(entry);
+                string name = Path.GetFileName(entry);
+                string detail = isDir ? "Folder" : ByteSizeFormatter.Format(new FileInfo(entry).Length);
+                list.Add($"• {name}  ({detail})");
+            }
+
+            if (totalCount > 40)
+            {
+                list.Add($"... and {totalCount - 40} more item(s)");
+            }
+        }
+        catch
+        {
+        }
+
+        return list;
+    }
+
+    private static List<string> ReadZipPreview(string zipPath, out int totalEntries)
+    {
+        totalEntries = 0;
+        var list = new List<string>();
+        try
+        {
+            using var archive = ZipFile.OpenRead(zipPath);
+            totalEntries = archive.Entries.Count;
+            foreach (var entry in archive.Entries.Take(40))
+            {
+                list.Add($"• {entry.FullName}  ({ByteSizeFormatter.Format(entry.Length)})");
+            }
+
+            if (totalEntries > 40)
+            {
+                list.Add($"... and {totalEntries - 40} more entries");
+            }
+        }
+        catch
+        {
+        }
+
+        return list;
+    }
+
+    private static bool IsLikelyPlainTextFile(string path)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists || info.Length == 0 || info.Length > 2 * 1024 * 1024)
+            {
+                return false;
+            }
+
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            byte[] sample = new byte[Math.Min(1024, (int)info.Length)];
+            int read = fs.Read(sample, 0, sample.Length);
+            if (read == 0)
+            {
+                return false;
+            }
+
+            int controlCount = 0;
+            for (int i = 0; i < read; i++)
+            {
+                byte b = sample[i];
+                if (b == 0)
+                {
+                    return false; // NUL byte => binary file
+                }
+
+                if (b < 32 && b is not (byte)'\t' and not (byte)'\n' and not (byte)'\r')
+                {
+                    controlCount++;
+                }
+            }
+
+            return (double)controlCount / read < 0.05;
+        }
+        catch
+        {
+            return false;
         }
     }
 

@@ -29,20 +29,9 @@ public partial class ShelfWindow : Window
         DataContext = viewModel;
 
         _suppressSizeSave = true;
-        // Migrate previous wider defaults to the sleek narrow portrait proportion (240x520).
-        double initialW = viewModel.Settings.ShelfWidth;
-        double initialH = viewModel.Settings.ShelfHeight;
-        if ((Math.Abs(initialW - 440) < 1 && Math.Abs(initialH - 360) < 1)
-            || (Math.Abs(initialW - 384) < 1 && Math.Abs(initialH - 580) < 1)
-            || (Math.Abs(initialW - 320) < 1 && Math.Abs(initialH - 560) < 1))
-        {
-            initialW = 240;
-            initialH = 520;
-            viewModel.SaveShelfDimensions(initialW, initialH);
-        }
-
-        Width = Math.Clamp(initialW, MinWidth, 1600);
-        Height = Math.Clamp(initialH, MinHeight, 1400);
+        // Lock DropPad to its compact, non-expandable 240x520 portrait dimensions.
+        Width = 240;
+        Height = 520;
         _suppressSizeSave = false;
     }
 
@@ -120,19 +109,8 @@ public partial class ShelfWindow : Window
 
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ClickCount == 2)
-        {
-            ToggleMaximize();
-            return;
-        }
-
         if (e.LeftButton == MouseButtonState.Pressed)
         {
-            if (_isExpandedMaximized)
-            {
-                ToggleMaximize();
-            }
-
             InteractionOccurred?.Invoke(this, EventArgs.Empty);
             DragMove();
         }
@@ -203,6 +181,13 @@ public partial class ShelfWindow : Window
             _viewModel.AddDroppedPaths(paths);
             ItemDroppedOnShelf?.Invoke(this, EventArgs.Empty);
 
+            e.Handled = true;
+            return;
+        }
+
+        if (_viewModel.TryAddVirtualOrImageDrop(e.Data))
+        {
+            ItemDroppedOnShelf?.Invoke(this, EventArgs.Empty);
             e.Handled = true;
             return;
         }
@@ -347,6 +332,11 @@ public partial class ShelfWindow : Window
                 return;
             }
 
+            if (_viewModel.TryAddVirtualOrImageDrop(data))
+            {
+                return;
+            }
+
             var text = OleDragDropBridge.ExtractDroppedText(data);
             if (!string.IsNullOrWhiteSpace(text))
             {
@@ -367,6 +357,14 @@ public partial class ShelfWindow : Window
 
         if (sender is FrameworkElement { DataContext: ShelfItemViewModel card })
         {
+            if (e.ClickCount == 2)
+            {
+                _pendingDragCard = null;
+                PreviewItemRequested?.Invoke(this, card.Model);
+                e.Handled = true;
+                return;
+            }
+
             _dragStartPoint = e.GetPosition(this);
             _pendingDragCard = card;
             _pendingDragAll = false;

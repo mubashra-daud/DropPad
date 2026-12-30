@@ -120,9 +120,21 @@ public sealed class MainShelfViewModel : ObservableObject
     public bool CanStackOrUnstack => _store.HasStackedItems || _store.Items.Where(i => !i.IsPinned && i.IsFileBased).Sum(i => i.LeafCount) >= 2;
     public string StackButtonLabel => _store.HasStackedItems ? "Unstack" : "Stack";
     public int ItemBadgeCount => _store.TotalLeafCount;
-    public string ItemCountCaption => _store.TotalLeafCount == 0
-        ? string.Empty
-        : $"{_store.TotalLeafCount} item{(_store.TotalLeafCount == 1 ? "" : "s")}";
+    public string ItemCountCaption
+    {
+        get
+        {
+            int count = _store.TotalLeafCount;
+            if (count == 0)
+            {
+                return "0 files";
+            }
+
+            bool allFiles = Items.Count > 0 && Items.All(i => i.IsFileBased);
+            string noun = allFiles ? "file" : "item";
+            return $"{count} {noun}{(count == 1 ? "" : "s")}";
+        }
+    }
     public string TransferModeLabel => _settings.TransferMode == TransferMode.Cut ? "Cut" : "Copy";
 
     public bool ShowActionGrid => _settings.ShowActionGrid;
@@ -289,6 +301,18 @@ public sealed class MainShelfViewModel : ObservableObject
             ShowTransientStatus($"Added {label}");
             SoundCueRequested?.Invoke(this, ShelfSoundCue.Drop);
         }
+    }
+
+    public bool TryAddVirtualOrImageDrop(IDataObject data)
+    {
+        var stagedPaths = OleDragDropBridge.ExtractVirtualOrImageDropsToStaging(data, _store.Staging);
+        if (stagedPaths.Count == 0)
+        {
+            return false;
+        }
+
+        AddGeneratedStagedPaths(stagedPaths);
+        return true;
     }
 
     public void AddGeneratedStagedPaths(IReadOnlyList<string> paths)

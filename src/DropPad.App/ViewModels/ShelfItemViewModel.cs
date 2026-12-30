@@ -34,6 +34,7 @@ public sealed class ShelfItemViewModel : ObservableObject
 {
     private bool _isSelected;
     private ImageSource? _icon;
+    private bool _hasRichPreview;
 
     public ShelfItemViewModel(ShelfItem model)
     {
@@ -84,6 +85,39 @@ public sealed class ShelfItemViewModel : ObservableObject
         private set => SetProperty(ref _icon, value);
     }
 
+    public bool HasRichPreview
+    {
+        get => _hasRichPreview;
+        private set => SetProperty(ref _hasRichPreview, value);
+    }
+
+    public string FileTypeTag
+    {
+        get
+        {
+            if (Model.Kind == ShelfItemKind.Directory)
+            {
+                return "FOLDER";
+            }
+
+            if (Model.IsStack)
+            {
+                return "STACK";
+            }
+
+            if (!string.IsNullOrWhiteSpace(Model.FilePath))
+            {
+                string ext = Path.GetExtension(Model.FilePath).TrimStart('.').ToUpperInvariant();
+                if (!string.IsNullOrEmpty(ext))
+                {
+                    return ext.Length > 6 ? ext[..6] : ext;
+                }
+            }
+
+            return string.Empty;
+        }
+    }
+
     public string Subtitle
     {
         get
@@ -117,7 +151,11 @@ public sealed class ShelfItemViewModel : ObservableObject
                 return "Folder";
             }
 
-            return ByteSizeFormatter.Format(Model.SizeBytes);
+            string ext = !string.IsNullOrWhiteSpace(Model.FilePath)
+                ? Path.GetExtension(Model.FilePath).TrimStart('.').ToUpperInvariant()
+                : string.Empty;
+            string size = ByteSizeFormatter.Format(Model.SizeBytes);
+            return string.IsNullOrEmpty(ext) ? size : $"{size} • {ext}";
         }
     }
 
@@ -149,12 +187,56 @@ public sealed class ShelfItemViewModel : ObservableObject
         var path = leaf.FilePath;
         _ = Task.Run(async () =>
         {
-            var thumb = await ShellThumbnailProvider.GetThumbnailAsync(path, pixelSize: 128, thumbnailOnlyFirst: true);
-            if (thumb is not null && Application.Current is { Dispatcher: { } dispatcher })
+            ImageSource? preview = null;
+
+            // 1. Live Page-1 preview for PDFs via Windows 11 built-in WinRT PdfDocument
+            if (PdfThumbnailProvider.IsPdfPath(path))
             {
-                _ = dispatcher.BeginInvoke(() => Icon = thumb);
+                var (pdfImg, _) = await PdfThumbnailProvider.RenderFirstPageAsync(path, targetWidth: 160);
+                preview = pdfImg;
+            }
+
+            // 2. Direct WIC/WPF thumbnail for all image formats (PNG, JPG, WebP, AVIF, HEIC, GIF, ICO, TIFF, BMP)
+            if (preview is null && ImageProcessingService.SupportedInputExtensions.Contains(Path.GetExtension(path)))
+            {
+                preview = TryDecodeImageThumbnail(path, decodeWidth: 128);
+            }
+
+            // 3. Windows Shell thumbnail provider for videos (MP4/MKV/MOV), Office docs (DOCX/PPTX/XLSX), SVG, and all registered formats
+            if (preview is null)
+            {
+                preview = await ShellThumbnailProvider.GetThumbnailAsync(path, pixelSize: 128, thumbnailOnlyFirst: true);
+            }
+
+            if (preview is not null && Application.Current is { Dispatcher: { } dispatcher })
+            {
+                _ = dispatcher.BeginInvoke(() =>
+                {
+                    Icon = preview;
+                    HasRichPreview = true;
+                });
             }
         });
+    }
+
+    private static ImageSource? TryDecodeImageThumbnail(string path, int decodeWidth)
+    {
+        try
+        {
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            var img = new System.Windows.Media.Imaging.BitmapImage();
+            img.BeginInit();
+            img.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            img.DecodePixelWidth = decodeWidth;
+            img.StreamSource = fs;
+            img.EndInit();
+            img.Freeze();
+            return img;
+        }
+        catch
+        {
+            return null;
+        }
     }
 }
 

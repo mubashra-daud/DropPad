@@ -19,6 +19,7 @@ public sealed class ShelfStore
 
     public IReadOnlyList<ShelfItem> Items => _items;
     public IReadOnlyList<HistoryEntry> History => _history;
+    public StagingManager Staging => _staging;
 
     public bool IsEmpty => _items.Count == 0;
     public bool HasStackedItems => _items.Any(i => i.IsStack);
