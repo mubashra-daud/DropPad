@@ -40,6 +40,7 @@ public sealed class SystemTrayService : IDisposable
 {
     private readonly Forms.NotifyIcon _notifyIcon;
     private readonly Icon _trayIcon;
+    private readonly Forms.ToolStripMenuItem _autoHideAfterDropItem;
     private readonly Forms.ToolStripMenuItem _copyModeItem;
     private readonly Forms.ToolStripMenuItem _cutModeItem;
     private readonly Forms.ToolStripMenuItem _dockRightItem;
@@ -51,6 +52,7 @@ public sealed class SystemTrayService : IDisposable
     public event EventHandler? ToggleShelfRequested;
     public event EventHandler? CaptureScreenshotRequested;
     public event EventHandler? ToggleCollapseRequested;
+    public event EventHandler? AutoHideAfterDropToggled;
     public event EventHandler? ShowClipboardRequested;
     public event EventHandler? ClearShelfRequested;
     public event EventHandler<TransferMode>? TransferModeChanged;
@@ -68,6 +70,8 @@ public sealed class SystemTrayService : IDisposable
         menu.Items.Add("Capture Screenshot (Ctrl+Alt+S)", null, (_, _) => CaptureScreenshotRequested?.Invoke(this, EventArgs.Empty));
         menu.Items.Add("Show Clipboard History", null, (_, _) => ShowClipboardRequested?.Invoke(this, EventArgs.Empty));
         menu.Items.Add("Collapse / Expand Shelf", null, (_, _) => ToggleCollapseRequested?.Invoke(this, EventArgs.Empty));
+        _autoHideAfterDropItem = new Forms.ToolStripMenuItem("Auto-Hide After Drop (Edge Panel)", null, (_, _) => AutoHideAfterDropToggled?.Invoke(this, EventArgs.Empty));
+        menu.Items.Add(_autoHideAfterDropItem);
         menu.Items.Add(new Forms.ToolStripSeparator());
 
         var modeMenu = new Forms.ToolStripMenuItem("Transfer Mode");
@@ -117,6 +121,7 @@ public sealed class SystemTrayService : IDisposable
 
     public void SyncState(AppSettings settings, int itemCount)
     {
+        _autoHideAfterDropItem.Checked = settings.AutoHideAfterDrop;
         _copyModeItem.Checked = settings.TransferMode == TransferMode.Copy;
         _cutModeItem.Checked = settings.TransferMode == TransferMode.Cut;
         _dockRightItem.Checked = settings.DockEdge == DockEdge.Right;

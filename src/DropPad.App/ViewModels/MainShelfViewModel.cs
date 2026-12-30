@@ -374,12 +374,23 @@ public sealed class MainShelfViewModel : ObservableObject
         SettingsUpdated?.Invoke(this, EventArgs.Empty);
     }
 
-    public void SetBehaviorSettings(bool autoSummonOnDrag, bool requireShakeToSummon, bool soundEnabled)
+    public void SetBehaviorSettings(bool autoSummonOnDrag, bool requireShakeToSummon, bool soundEnabled, bool autoHideAfterDrop)
     {
         _settings.AutoSummonOnDrag = autoSummonOnDrag;
         _settings.RequireShakeToSummon = requireShakeToSummon;
         _settings.SoundEnabled = soundEnabled;
+        _settings.AutoHideAfterDrop = autoHideAfterDrop;
         _settingsStore.Save(_settings);
+        SettingsUpdated?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void ToggleAutoHideAfterDrop()
+    {
+        _settings.AutoHideAfterDrop = !_settings.AutoHideAfterDrop;
+        _settingsStore.Save(_settings);
+        ShowTransientStatus(_settings.AutoHideAfterDrop
+            ? "Auto-hide to edge panel after drop: ON"
+            : "Auto-hide to edge panel after drop: OFF");
         SettingsUpdated?.Invoke(this, EventArgs.Empty);
     }
 

@@ -29,13 +29,14 @@ public partial class ShelfWindow : Window
         DataContext = viewModel;
 
         _suppressSizeSave = true;
-        // Restore clean horizontal bottom-bar proportions if still at portrait dimensions.
+        // Migrate the old default landscape dimensions (440x360) to the compact portrait proportion (384x580).
         double initialW = viewModel.Settings.ShelfWidth;
         double initialH = viewModel.Settings.ShelfHeight;
-        if (initialW < 360 && initialH > 500)
+        if (Math.Abs(initialW - 440) < 1 && Math.Abs(initialH - 360) < 1)
         {
-            initialW = 440;
-            initialH = 360;
+            initialW = 384;
+            initialH = 580;
+            viewModel.SaveShelfDimensions(initialW, initialH);
         }
 
         Width = Math.Clamp(initialW, MinWidth, 1600);
@@ -50,9 +51,11 @@ public partial class ShelfWindow : Window
     public event EventHandler<ShelfItem>? PreviewItemRequested;
     public event EventHandler<string>? OcrImageRequested;
     public event EventHandler<string>? CopyExactTextRequested;
+    public event EventHandler? PeekMouseEntered;
     public event EventHandler? PeekMouseLeft;
     public event EventHandler? InteractionOccurred;
-    public event EventHandler? DroppedWhilePeeking;
+    public event EventHandler? ItemDroppedOnShelf;
+    public event EventHandler? DragOutCompleted;
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -141,6 +144,14 @@ public partial class ShelfWindow : Window
         }
     }
 
+    private void Window_MouseEnter(object sender, MouseEventArgs e)
+    {
+        if (_viewModel.IsPeeking)
+        {
+            PeekMouseEntered?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     private void Window_MouseLeave(object sender, MouseEventArgs e)
     {
         if (_viewModel.IsPeeking && !_isDraggingOut && !_viewModel.IsDragOver)
@@ -188,10 +199,7 @@ public partial class ShelfWindow : Window
             }
 
             _viewModel.AddDroppedPaths(paths);
-            if (_viewModel.IsPeeking)
-            {
-                DroppedWhilePeeking?.Invoke(this, EventArgs.Empty);
-            }
+            ItemDroppedOnShelf?.Invoke(this, EventArgs.Empty);
 
             e.Handled = true;
             return;
@@ -201,10 +209,7 @@ public partial class ShelfWindow : Window
         if (!string.IsNullOrWhiteSpace(text))
         {
             _viewModel.AddSmartText(text);
-            if (_viewModel.IsPeeking)
-            {
-                DroppedWhilePeeking?.Invoke(this, EventArgs.Empty);
-            }
+            ItemDroppedOnShelf?.Invoke(this, EventArgs.Empty);
         }
 
         e.Handled = true;
@@ -401,6 +406,7 @@ public partial class ShelfWindow : Window
             finally
             {
                 _isDraggingOut = false;
+                DragOutCompleted?.Invoke(this, EventArgs.Empty);
             }
 
             return;
@@ -458,6 +464,7 @@ public partial class ShelfWindow : Window
         finally
         {
             _isDraggingOut = false;
+            DragOutCompleted?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -534,6 +541,7 @@ public partial class ShelfWindow : Window
         finally
         {
             _isDraggingOut = false;
+            DragOutCompleted?.Invoke(this, EventArgs.Empty);
         }
     }
 

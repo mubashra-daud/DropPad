@@ -42,6 +42,8 @@ public partial class App : Application
     private IpcCommandBridge? _ipcBridge;
     private SoundFeedbackService? _soundService;
     private DispatcherTimer? _autoHideEmptyTimer;
+    private DispatcherTimer? _autoCollapseAfterDropTimer;
+    private DispatcherTimer? _peekLeaveTimer;
     private DispatcherTimer? _clipboardExpiryTimer;
 
     private bool _isCollapsed;
@@ -121,6 +123,32 @@ public partial class App : Application
             }
         };
 
+        _autoCollapseAfterDropTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(420) };
+        _autoCollapseAfterDropTimer.Tick += (_, _) =>
+        {
+            _autoCollapseAfterDropTimer.Stop();
+            if (_shelfStore is { IsEmpty: false }
+                && _viewModel is { IsDragOver: false, IsOperationRunning: false }
+                && !IsChildDialogOpen())
+            {
+                CollapseToEdgeTab();
+            }
+        };
+
+        _peekLeaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
+        _peekLeaveTimer.Tick += (_, _) =>
+        {
+            _peekLeaveTimer.Stop();
+            if (_shelfWindow is { IsVisible: true, IsMouseOver: false }
+                && _shelfStore is { IsEmpty: false }
+                && _viewModel is { IsDragOver: false, IsOperationRunning: false }
+                && !IsChildDialogOpen()
+                && ((_isCollapsed && _viewModel.IsPeeking) || _viewModel.Settings.AutoHideAfterDrop))
+            {
+                CollapseToEdgeTab();
+            }
+        };
+
         _clipboardExpiryTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         _clipboardExpiryTimer.Tick += (_, _) => _clipboardStore?.PurgeExpired();
         _clipboardExpiryTimer.Start();
@@ -180,6 +208,7 @@ public partial class App : Application
             _viewModel.IsClipboardViewOpen = true;
         });
         _trayService.ToggleCollapseRequested += (_, _) => Dispatcher.Invoke(ToggleCollapseState);
+        _trayService.AutoHideAfterDropToggled += (_, _) => Dispatcher.Invoke(() => _viewModel.ToggleAutoHideAfterDrop());
         _trayService.PreferencesRequested += (_, _) => Dispatcher.Invoke(ShowPreferences);
         _trayService.ClearShelfRequested += (_, _) => Dispatcher.Invoke(() => _viewModel.ClearAll());
         _trayService.TransferModeChanged += (_, mode) => Dispatcher.Invoke(() => _viewModel.SetTransferMode(mode));
@@ -231,26 +260,47 @@ public partial class App : Application
         {
             _autoSummonedWhileEmpty = false;
             _autoHideEmptyTimer?.Stop();
-            if (_viewModel.IsPeeking)
+            _peekLeaveTimer?.Stop();
+            // When Auto-Hide After Drop is ON, clicking inside a peeking shelf keeps peek mode active
+            // so dragging out or moving the mouse away smoothly tucks it back into the edge panel.
+            if (_viewModel.IsPeeking && !_viewModel.Settings.AutoHideAfterDrop)
             {
                 _isCollapsed = false;
                 _viewModel.IsPeeking = false;
             }
         };
 
+        _shelfWindow.PeekMouseEntered += (_, _) =>
+        {
+            _peekLeaveTimer?.Stop();
+        };
+
         _shelfWindow.PeekMouseLeft += (_, _) =>
         {
             if (_isCollapsed && _viewModel.IsPeeking)
             {
-                CollapseToEdgeTab();
+                _peekLeaveTimer?.Stop();
+                _peekLeaveTimer?.Start();
             }
         };
 
-        _shelfWindow.DroppedWhilePeeking += (_, _) =>
+        _shelfWindow.ItemDroppedOnShelf += (_, _) =>
         {
-            if (_isCollapsed && _viewModel.IsPeeking)
+            if ((_isCollapsed && _viewModel.IsPeeking) || _viewModel.Settings.AutoHideAfterDrop)
             {
-                CollapseToEdgeTab();
+                _peekLeaveTimer?.Stop();
+                _autoCollapseAfterDropTimer?.Stop();
+                _autoCollapseAfterDropTimer?.Start();
+            }
+        };
+
+        _shelfWindow.DragOutCompleted += (_, _) =>
+        {
+            if (_shelfStore is { IsEmpty: false }
+                && ((_isCollapsed && _viewModel.IsPeeking) || _viewModel.Settings.AutoHideAfterDrop))
+            {
+                _peekLeaveTimer?.Stop();
+                _peekLeaveTimer?.Start();
             }
         };
 
@@ -642,6 +692,8 @@ public partial class App : Application
             return;
         }
 
+        _autoCollapseAfterDropTimer?.Stop();
+        _peekLeaveTimer?.Stop();
         _isCollapsed = false;
         _viewModel.IsPeeking = false;
         _edgeTabWindow.Hide();
@@ -660,6 +712,9 @@ public partial class App : Application
         {
             return;
         }
+
+        _autoCollapseAfterDropTimer?.Stop();
+        _peekLeaveTimer?.Stop();
 
         if (_shelfStore.IsEmpty)
         {
@@ -691,6 +746,8 @@ public partial class App : Application
             return;
         }
 
+        _autoCollapseAfterDropTimer?.Stop();
+        _peekLeaveTimer?.Stop();
         double centerY = _edgeTabWindow.Top + (_edgeTabWindow.ActualHeight / 2.0);
         _viewModel.IsPeeking = true;
         _edgeTabWindow.Hide();
@@ -703,11 +760,18 @@ public partial class App : Application
         _shelfWindow.DockToEdge(centerY);
     }
 
+    private bool IsChildDialogOpen() =>
+        _preferencesWindow is { IsVisible: true }
+        || _mediaToolsWindow is { IsVisible: true }
+        || _quickPreviewWindow is { IsVisible: true };
+
     private void HideAll()
     {
         _isCollapsed = false;
         _autoSummonedWhileEmpty = false;
         _autoHideEmptyTimer?.Stop();
+        _autoCollapseAfterDropTimer?.Stop();
+        _peekLeaveTimer?.Stop();
         if (_viewModel is not null)
         {
             _viewModel.IsPeeking = false;

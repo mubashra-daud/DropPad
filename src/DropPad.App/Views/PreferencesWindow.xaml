@@ -91,6 +91,7 @@
 
                 <CheckBox x:Name="AutoSummonCheck" Content="Auto-summon when dragging files" Margin="0,0,0,9" Checked="BehaviorCheck_Changed" Unchecked="BehaviorCheck_Changed" />
                 <CheckBox x:Name="RequireShakeCheck" Content="Require mouse shake to summon" Margin="0,0,0,9" Checked="BehaviorCheck_Changed" Unchecked="BehaviorCheck_Changed" />
+                <CheckBox x:Name="AutoHideAfterDropCheck" Content="Auto-hide to edge panel after drop (hover to open)" Margin="0,0,0,9" Checked="BehaviorCheck_Changed" Unchecked="BehaviorCheck_Changed" />
                 <CheckBox x:Name="SoundEnabledCheck" Content="Subtle audio feedback" Margin="0,0,0,9" Checked="BehaviorCheck_Changed" Unchecked="BehaviorCheck_Changed" />
                 <CheckBox x:Name="ShowDockCheck" Content="Show bottom Quick Action bar on shelf" Margin="0,0,0,12" Checked="ShowDockCheck_Changed" Unchecked="ShowDockCheck_Changed" />
 

@@ -4,8 +4,8 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="DropPad"
         Icon="pack://application:,,,/Assets/DropPad.ico"
-        Width="440"
-        Height="360"
+        Width="384"
+        Height="580"
         MinWidth="372"
         MinHeight="230"
         WindowStyle="None"
@@ -20,6 +20,7 @@
         PreviewDragLeave="Window_PreviewDragLeave"
         PreviewDrop="Window_PreviewDrop"
         PreviewKeyDown="Window_PreviewKeyDown"
+        MouseEnter="Window_MouseEnter"
         MouseLeave="Window_MouseLeave"
         PreviewMouseDown="Window_PreviewMouseDown">
 

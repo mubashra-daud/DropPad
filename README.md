@@ -39,7 +39,7 @@ Grab the latest prebuilt Windows x64 binary from the [GitHub Releases](https://g
 
 ## Highlights
 
-- **Floating Fluent Glass Shelf**: Non-activating (`WS_EX_NOACTIVATE`), always-on-top Windows 11 Acrylic window with rounded corners, Dark/Light/Auto themes, live backdrop opacity slider, edge-tab collapse with hover peek, edge-resize, and double-click maximize/restore.
+- **Floating Fluent Glass Shelf**: Non-activating (`WS_EX_NOACTIVATE`), always-on-top Windows 11 Acrylic window with rounded corners, Dark/Light/Auto themes, live backdrop opacity slider, edge-tab collapse with hover peek, optional **Auto-Hide After Drop** toggle (tucks into a compact edge panel as soon as you drop, reopens on hover), edge-resize, and double-click maximize/restore.
 - **Auto-Summon & Auto-Catch**: Automatically summons when dragging files in Explorer or Desktop (with optional mouse-shake trigger), plus optional **Auto-Catch** watchers for newly saved Windows Screenshots and Downloads.
 - **Copy vs. Cut Transfer Modes**: Native OLE `DoDragDrop` with `Preferred DropEffect` so Explorer reliably copies or moves even on the same NTFS volume.
 - **Persistent Pinning**: Pin frequently dragged files, folders, or smart cards so they stay at the top, survive **Clear** and app restarts, and always drag out safely as **Copy**.

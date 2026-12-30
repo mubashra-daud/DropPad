@@ -43,6 +43,7 @@ public partial class PreferencesWindow : Window
             OpacityValueText.Text = $"{(int)Math.Round(s.BackdropOpacity * 100)}%";
             AutoSummonCheck.IsChecked = s.AutoSummonOnDrag;
             RequireShakeCheck.IsChecked = s.RequireShakeToSummon;
+            AutoHideAfterDropCheck.IsChecked = s.AutoHideAfterDrop;
             SoundEnabledCheck.IsChecked = s.SoundEnabled;
             ShowDockCheck.IsChecked = s.ShowActionGrid;
             AutoCatchScreenshotsCheck.IsChecked = s.AutoCatchScreenshots;
@@ -127,7 +128,8 @@ public partial class PreferencesWindow : Window
         _viewModel.SetBehaviorSettings(
             autoSummonOnDrag: AutoSummonCheck.IsChecked == true,
             requireShakeToSummon: RequireShakeCheck.IsChecked == true,
-            soundEnabled: SoundEnabledCheck.IsChecked == true);
+            soundEnabled: SoundEnabledCheck.IsChecked == true,
+            autoHideAfterDrop: AutoHideAfterDropCheck.IsChecked == true);
     }
 
     private void ShowDockCheck_Changed(object sender, RoutedEventArgs e)
