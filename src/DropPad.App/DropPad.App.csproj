@@ -12,9 +12,9 @@
   <ItemGroup>
     <Resource Include="Assets\DropPad.ico" />
     <Resource Include="Assets\DropPad.png" />
-    <Content Include="Assets\DropPad.ico" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="Assets\DropPad.png" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\..\tools\CompressionTools\bin\**\*" Condition="Exists('..\..\tools\CompressionTools\bin')" LinkBase="Tools\CompressionTools" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\DropPad.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="Assets\DropPad.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\tools\CompressionTools\bin\**\*" Condition="Exists('..\..\tools\CompressionTools\bin')" LinkBase="Tools\CompressionTools" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\DropPad.Core\DropPad.Core.csproj" />
