@@ -153,7 +153,7 @@ public partial class MediaToolsWindow : Window
         int? pages = PdfProcessingService.TryGetPageCount(selectedPdf);
         string name = Path.GetFileName(selectedPdf);
         ExtractPdfInfoText.Text = pages.HasValue
-            ? $"{name} ({pages.Value} page{(pages.Value == 1 ? "" : "s")}) — e.g. 1, 3, 2-{Math.Min(pages.Value, 5)}"
+            ? $"{name} ({pages.Value} page{(pages.Value == 1 ? "" : "s")}) - e.g. 1, 3, 2-{Math.Min(pages.Value, 5)}"
             : $"{name} (locked or unreadable PDF)";
     }
 
@@ -470,7 +470,7 @@ public partial class MediaToolsWindow : Window
         {
             var details = string.Join("  |  ", batch.FileResults.Take(2)
                 .Select(r => $"{Path.GetFileName(r.SourcePath)}: {r.Message}"));
-            ResultSummaryText.Text = $"{outcome.Summary} — {details}";
+            ResultSummaryText.Text = $"{outcome.Summary} - {details}";
         }
     }
 

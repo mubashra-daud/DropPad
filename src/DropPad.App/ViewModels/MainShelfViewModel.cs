@@ -572,7 +572,7 @@ public sealed class MainShelfViewModel : ObservableObject
 
         _pinnedStore.Save(_store.GetPinnedItems());
         ShowTransientStatus(nowPinned.Value
-            ? "Pinned — stays across Clear & restarts"
+            ? "Pinned - stays across Clear & restarts"
             : "Unpinned item");
         SoundCueRequested?.Invoke(this, ShelfSoundCue.Drop);
     }

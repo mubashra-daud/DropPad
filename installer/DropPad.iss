@@ -1,4 +1,4 @@
-; DropPad for Windows — Inno Setup Installer Script
+; DropPad for Windows - Inno Setup Installer Script
 ; Compile via: ISCC.exe /DSourceDir="..\publish\win-x64" /DOutputDir="..\publish\dist" DropPad.iss
 
 #ifndef SourceDir

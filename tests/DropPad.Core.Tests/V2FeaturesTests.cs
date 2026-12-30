@@ -32,7 +32,7 @@ public sealed class V2FeaturesTests
         var pinnedId = store.Entries[0].Id;
         Assert.True(store.TogglePin(pinnedId));
 
-        // Capture 60 more items — pinned item must survive capacity eviction past 50.
+        // Capture 60 more items - pinned item must survive capacity eviction past 50.
         for (int i = 0; i < 60; i++)
         {
             store.CaptureText($"item-{i}");
@@ -41,7 +41,7 @@ public sealed class V2FeaturesTests
         Assert.Equal(ClipboardStore.MaxEntries, store.Entries.Count);
         Assert.Contains(store.Entries, e => e.Id == pinnedId && e.IsPinned);
 
-        // Advance clock past 5 minutes — even pinned entries expire!
+        // Advance clock past 5 minutes - even pinned entries expire!
         now = now.AddMinutes(6);
         int purged = store.PurgeExpired();
         Assert.True(purged > 0);

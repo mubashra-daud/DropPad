@@ -126,7 +126,7 @@ public sealed class SystemTrayService : IDisposable
         _themeLightItem.Checked = settings.Theme == ThemePreference.Light;
 
         _notifyIcon.Text = itemCount > 0
-            ? $"DropPad — {itemCount} item{(itemCount == 1 ? "" : "s")} staged"
+            ? $"DropPad - {itemCount} item{(itemCount == 1 ? "" : "s")} staged"
             : "DropPad (Ctrl+Shift+Y)";
     }
 
@@ -138,6 +138,25 @@ public sealed class SystemTrayService : IDisposable
             if (File.Exists(icoPath))
             {
                 return new Icon(icoPath, new Size(32, 32));
+            }
+        }
+        catch
+        {
+        }
+
+        // Single-file DropPad.exe embeds DropPad.ico directly in the executable's Win32 resources.
+        try
+        {
+            string? exePath = Environment.ProcessPath;
+            if (!string.IsNullOrWhiteSpace(exePath)
+                && File.Exists(exePath)
+                && !Path.GetFileName(exePath).Equals("dotnet.exe", StringComparison.OrdinalIgnoreCase))
+            {
+                var extracted = Icon.ExtractAssociatedIcon(exePath);
+                if (extracted is not null)
+                {
+                    return extracted;
+                }
             }
         }
         catch

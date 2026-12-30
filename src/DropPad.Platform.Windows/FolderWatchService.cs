@@ -184,7 +184,7 @@ public sealed class FolderWatchService : IDisposable
             }
             catch (IOException)
             {
-                // Still being written — keep waiting.
+                // Still being written - keep waiting.
             }
             catch
             {

@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Installs DropPad per-user to %LOCALAPPDATA%\Programs\DropPad with Start Menu & Desktop shortcuts,
     Add/Remove Programs entry, and launches DropPad cleanly via Windows Explorer.
@@ -35,7 +35,7 @@ foreach ($lnkPath in @($StartMenuShortcut, $DesktopShortcut)) {
     $sc.TargetPath = $ExePath
     $sc.WorkingDirectory = $InstallDir
     $sc.IconLocation = "$IconPath,0"
-    $sc.Description = "DropPad — Floating File Shelf & Quick-Action Dock"
+    $sc.Description = "DropPad - Floating File Shelf & Quick-Action Dock"
     $sc.Save()
 }
 

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds, tests, and packages a self-contained Windows release of DropPad.
+    Builds, tests, and packages standalone Windows x64 releases of DropPad (single-file DropPad.exe + portable ZIP).
 #>
 param(
     [string]$Runtime = "win-x64",
@@ -9,9 +9,11 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PublishDir = Join-Path $RepoRoot "publish\$Runtime"
 $DistDir = Join-Path $RepoRoot "publish\dist"
+$SingleExePath = Join-Path $DistDir "DropPad.exe"
 $ZipPath = Join-Path $DistDir "DropPad-$Runtime.zip"
 $ChecksumsPath = Join-Path $DistDir "SHA256SUMS.txt"
 
@@ -27,12 +29,14 @@ if (-not $SkipTests) {
     if ($LASTEXITCODE -ne 0) { throw "Media tests failed." }
 }
 
-Write-Host "==> Publishing self-contained DropPad ($Runtime, $Configuration)..." -ForegroundColor Cyan
+Write-Host "==> Publishing self-contained single-file DropPad ($Runtime, $Configuration)..." -ForegroundColor Cyan
 dotnet publish "$RepoRoot\src\DropPad.App\DropPad.App.csproj" `
     -c $Configuration `
     -r $Runtime `
     --self-contained true `
-    -p:PublishSingleFile=false `
+    -p:PublishSingleFile=true `
+    -p:IncludeNativeLibrariesForSelfExtract=true `
+    -p:EnableCompressionInSingleFile=true `
     -p:DebugType=None `
     -p:DebugSymbols=false `
     -o $PublishDir
@@ -44,13 +48,19 @@ if ($BundledModels.Count -gt 0) {
     throw "Build rejected: ONNX model weights must not be bundled in the release package."
 }
 
+Copy-Item (Join-Path $PublishDir "DropPad.exe") $SingleExePath -Force
+
 Write-Host "==> Creating portable archive $ZipPath..." -ForegroundColor Cyan
 if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
 Compress-Archive -Path "$PublishDir\*" -DestinationPath $ZipPath -CompressionLevel Optimal
 
 Write-Host "==> Generating SHA256SUMS.txt..." -ForegroundColor Cyan
-$Hash = (Get-FileHash -Path $ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-"$Hash  $(Split-Path -Leaf $ZipPath)" | Set-Content -Path $ChecksumsPath -Encoding UTF8
+$ExeHash = (Get-FileHash -Path $SingleExePath -Algorithm SHA256).Hash.ToLowerInvariant()
+$ZipHash = (Get-FileHash -Path $ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+@(
+    "$ExeHash  DropPad.exe"
+    "$ZipHash  $(Split-Path -Leaf $ZipPath)"
+) | Set-Content -Path $ChecksumsPath -Encoding UTF8
 
 # Optional: compile Inno Setup installer if ISCC is available.
 $Iscc = Get-Command "ISCC.exe" -ErrorAction SilentlyContinue
@@ -65,7 +75,7 @@ if ($Iscc) {
         }
     }
 } else {
-    Write-Host "    (Inno Setup ISCC.exe not found; skipped .exe installer — portable ZIP is ready.)" -ForegroundColor DarkGray
+    Write-Host "    (Inno Setup ISCC.exe not found; skipped Setup installer - standalone DropPad.exe and portable ZIP are ready.)" -ForegroundColor DarkGray
 }
 
 Write-Host "==> Done! Artifacts in $DistDir" -ForegroundColor Green

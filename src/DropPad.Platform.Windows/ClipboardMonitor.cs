@@ -11,7 +11,7 @@ using IDataObject = System.Windows.IDataObject;
 namespace DropPad.Platform.Windows;
 
 /// <summary>
-/// Event-driven Win32 clipboard listener (AddClipboardFormatListener — zero polling).
+/// Event-driven Win32 clipboard listener (AddClipboardFormatListener - zero polling).
 /// Honors Windows sensitive/password-manager clipboard markers and clears history on lock or sleep.
 /// </summary>
 public sealed class ClipboardMonitor : IDisposable
