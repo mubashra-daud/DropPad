@@ -546,6 +546,14 @@ public partial class App : Application
             _soundService.Enabled = settings.SoundEnabled;
         }
 
+        if (!settings.AutoHideAfterDrop && _isCollapsed && _viewModel.IsPeeking)
+        {
+            _peekLeaveTimer?.Stop();
+            _autoCollapseAfterDropTimer?.Stop();
+            _isCollapsed = false;
+            _viewModel.IsPeeking = false;
+        }
+
         _folderWatchService?.Configure(settings.AutoCatchScreenshots, settings.AutoCatchDownloads);
 
         if (_shelfWindow?.IsVisible == true)

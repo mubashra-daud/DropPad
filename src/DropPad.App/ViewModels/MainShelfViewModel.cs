@@ -126,6 +126,7 @@ public sealed class MainShelfViewModel : ObservableObject
     public string TransferModeLabel => _settings.TransferMode == TransferMode.Cut ? "Cut" : "Copy";
 
     public bool ShowActionGrid => _settings.ShowActionGrid;
+    public bool AutoHideAfterDrop => _settings.AutoHideAfterDrop;
     public bool IsSidebarExpanded => _settings.SidebarExpanded;
     public bool CanExecuteActions => !IsOperationRunning;
 
@@ -381,6 +382,7 @@ public sealed class MainShelfViewModel : ObservableObject
         _settings.SoundEnabled = soundEnabled;
         _settings.AutoHideAfterDrop = autoHideAfterDrop;
         _settingsStore.Save(_settings);
+        OnPropertyChanged(nameof(AutoHideAfterDrop));
         SettingsUpdated?.Invoke(this, EventArgs.Empty);
     }
 
@@ -388,9 +390,10 @@ public sealed class MainShelfViewModel : ObservableObject
     {
         _settings.AutoHideAfterDrop = !_settings.AutoHideAfterDrop;
         _settingsStore.Save(_settings);
+        OnPropertyChanged(nameof(AutoHideAfterDrop));
         ShowTransientStatus(_settings.AutoHideAfterDrop
-            ? "Auto-hide to edge panel after drop: ON"
-            : "Auto-hide to edge panel after drop: OFF");
+            ? "Auto-hide to edge panel: ON"
+            : "Auto-hide to edge panel: OFF");
         SettingsUpdated?.Invoke(this, EventArgs.Empty);
     }
 

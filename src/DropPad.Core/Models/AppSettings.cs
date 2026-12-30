@@ -15,13 +15,13 @@ public sealed class AppSettings
     public DockEdge DockEdge { get; set; } = DockEdge.Right;
     public bool AutoSummonOnDrag { get; set; } = true;
     public bool RequireShakeToSummon { get; set; } = false;
-    public bool AutoHideAfterDrop { get; set; } = false;
+    public bool AutoHideAfterDrop { get; set; } = true;
     public bool LaunchAtLogin { get; set; } = false;
     public bool SoundEnabled { get; set; } = true;
     public bool ShowActionGrid { get; set; } = true;
     public bool SidebarExpanded { get; set; } = true;
-    public double ShelfWidth { get; set; } = 384;
-    public double ShelfHeight { get; set; } = 580;
+    public double ShelfWidth { get; set; } = 320;
+    public double ShelfHeight { get; set; } = 560;
 
     // Memory-only Clipboard History preferences (history itself is NEVER persisted to disk).
     public bool ClipboardHistoryEnabled { get; set; } = false;

@@ -29,13 +29,14 @@ public partial class ShelfWindow : Window
         DataContext = viewModel;
 
         _suppressSizeSave = true;
-        // Migrate the old default landscape dimensions (440x360) to the compact portrait proportion (384x580).
+        // Migrate previous wider defaults (440x360 or 384x580) to the sleek narrow portrait proportion (320x560).
         double initialW = viewModel.Settings.ShelfWidth;
         double initialH = viewModel.Settings.ShelfHeight;
-        if (Math.Abs(initialW - 440) < 1 && Math.Abs(initialH - 360) < 1)
+        if ((Math.Abs(initialW - 440) < 1 && Math.Abs(initialH - 360) < 1)
+            || (Math.Abs(initialW - 384) < 1 && Math.Abs(initialH - 580) < 1))
         {
-            initialW = 384;
-            initialH = 580;
+            initialW = 320;
+            initialH = 560;
             viewModel.SaveShelfDimensions(initialW, initialH);
         }
 
@@ -77,7 +78,7 @@ public partial class ShelfWindow : Window
             return;
         }
 
-        FloatingWindowHelper.PositionAtScreenEdge(this, _viewModel.Settings.DockEdge, marginDip: 12.0, preferredCenterYDip: preferredCenterY);
+        FloatingWindowHelper.PositionAtScreenEdge(this, _viewModel.Settings.DockEdge, marginDip: 6.0, preferredCenterYDip: preferredCenterY);
     }
 
     public void ToggleMaximize()
@@ -469,6 +470,7 @@ public partial class ShelfWindow : Window
     }
 
     private void ToggleModeBtn_Click(object sender, RoutedEventArgs e) => _viewModel.ToggleTransferMode();
+    private void ToggleAutoHideBtn_Click(object sender, RoutedEventArgs e) => _viewModel.ToggleAutoHideAfterDrop();
     private void CaptureBtn_Click(object sender, RoutedEventArgs e) => CaptureScreenshotRequested?.Invoke(this, EventArgs.Empty);
 
     private void PinCardBtn_Click(object sender, RoutedEventArgs e)
