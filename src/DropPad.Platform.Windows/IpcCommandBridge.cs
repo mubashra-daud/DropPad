@@ -13,6 +13,7 @@ namespace DropPad.Platform.Windows;
 public sealed class IpcCommandBridge : IDisposable
 {
     public const string PipeName = "DropPad_Windows_IPC_v1";
+    public const int MaxMessageBytes = 256 * 1024;
 
     private CancellationTokenSource? _cts;
     private Task? _listenTask;
@@ -65,8 +66,7 @@ public sealed class IpcCommandBridge : IDisposable
 
                 await server.WaitForConnectionAsync(ct).ConfigureAwait(false);
 
-                using var reader = new StreamReader(server, Encoding.UTF8);
-                var json = await reader.ReadToEndAsync(ct).ConfigureAwait(false);
+                string json = await ReadBoundedUtf8Async(server, MaxMessageBytes, ct).ConfigureAwait(false);
                 if (!string.IsNullOrWhiteSpace(json))
                 {
                     var command = JsonSerializer.Deserialize<ShelfCommandRequest>(json);
@@ -85,6 +85,26 @@ public sealed class IpcCommandBridge : IDisposable
                 await Task.Delay(100, ct).ConfigureAwait(false);
             }
         }
+    }
+
+    private static async Task<string> ReadBoundedUtf8Async(Stream stream, int maxBytes, CancellationToken ct)
+    {
+        using var ms = new MemoryStream();
+        var buffer = new byte[4096];
+        int total = 0;
+        int read;
+        while ((read = await stream.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+        {
+            total += read;
+            if (total > maxBytes)
+            {
+                return string.Empty;
+            }
+
+            ms.Write(buffer, 0, read);
+        }
+
+        return Encoding.UTF8.GetString(ms.ToArray());
     }
 
     public void Dispose()

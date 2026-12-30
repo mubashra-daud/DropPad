@@ -187,7 +187,7 @@ public sealed class LosslessCompressionService
                     _ => "4"
                 };
 
-                var args = new List<string> { "-o", optLevel, "--out", candidatePath, srcPath };
+                var args = new List<string> { "-o", optLevel, "--out", candidatePath, "--", srcPath };
                 var (ok, err) = await CompressionToolLocator.RunExternalToolAsync(oxipng, args, PerFileTimeout, ct).ConfigureAwait(false);
                 if (!ok || !File.Exists(candidatePath))
                 {
@@ -392,6 +392,7 @@ public sealed class LosslessCompressionService
                     "--object-streams=generate",
                     "--recompress-flate",
                     effort == CompressionEffort.Low ? "--compression-level=6" : "--compression-level=9",
+                    "--",
                     srcPath,
                     candidatePath
                 };
@@ -541,22 +542,39 @@ public sealed class LosslessCompressionService
     {
         try
         {
-            // Fast raw marker inspection for signatures, encryption, and XFA forms.
-            var bytes = File.ReadAllBytes(pdfPath);
-            var latin1 = Encoding.Latin1.GetString(bytes);
+            // Streaming O(1)-memory marker scan for signatures, encryption, and XFA forms (safe on multi-GB PDFs).
+            string[] protectedMarkers =
+            [
+                "/Encrypt", "/ByteRange", "/SigFlags",
+                "/Type /Sig", "/Type/Sig",
+                "/SubFilter /adbe", "/SubFilter/adbe",
+                "/SubFilter /ETSI", "/SubFilter/ETSI",
+                "/XFA"
+            ];
 
-            if (latin1.Contains("/Encrypt", StringComparison.Ordinal)
-                || latin1.Contains("/ByteRange", StringComparison.Ordinal)
-                || latin1.Contains("/SigFlags", StringComparison.Ordinal)
-                || latin1.Contains("/Type /Sig", StringComparison.Ordinal)
-                || latin1.Contains("/Type/Sig", StringComparison.Ordinal)
-                || latin1.Contains("/SubFilter /adbe", StringComparison.Ordinal)
-                || latin1.Contains("/SubFilter/adbe", StringComparison.Ordinal)
-                || latin1.Contains("/SubFilter /ETSI", StringComparison.Ordinal)
-                || latin1.Contains("/SubFilter/ETSI", StringComparison.Ordinal)
-                || latin1.Contains("/XFA", StringComparison.Ordinal))
+            const int chunkSize = 1024 * 1024;
+            const int overlap = 64;
+            var buffer = new byte[chunkSize + overlap];
+            int carry = 0;
+
+            using (var fs = new FileStream(pdfPath, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
-                return true;
+                int read;
+                while ((read = fs.Read(buffer, carry, chunkSize)) > 0)
+                {
+                    int total = carry + read;
+                    var latin1 = Encoding.Latin1.GetString(buffer, 0, total);
+                    foreach (var marker in protectedMarkers)
+                    {
+                        if (latin1.Contains(marker, StringComparison.Ordinal))
+                        {
+                            return true;
+                        }
+                    }
+
+                    carry = Math.Min(overlap, total);
+                    Buffer.BlockCopy(buffer, total - carry, buffer, 0, carry);
+                }
             }
 
             using var doc = PdfReader.Open(pdfPath, PdfDocumentOpenMode.Import);

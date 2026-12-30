@@ -1,17 +1,17 @@
 <#
 .SYNOPSIS
     Downloads official Windows x64 lossless compression helpers (oxipng.exe, qpdf.exe, jpegtran.exe)
-    into tools\CompressionTools\bin\ and generates a SHA-256 manifest.json verified by DropShelf at runtime.
+    into tools\CompressionTools\bin\ and generates a SHA-256 manifest.json verified by DropPad at runtime.
 #>
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $BinDir = Join-Path $ScriptDir "bin"
-$TempDir = Join-Path $env:TEMP "dropshelf-fetch-tools-$([guid]::NewGuid().ToString('N'))"
+$TempDir = Join-Path $env:TEMP "droppad-fetch-tools-$([guid]::NewGuid().ToString('N'))"
 
 New-Item -ItemType Directory -Path $BinDir -Force | Out-Null
 New-Item -ItemType Directory -Path $TempDir -Force | Out-Null
 
-$Headers = @{ "User-Agent" = "DropShelf-Windows-Builder" }
+$Headers = @{ "User-Agent" = "DropPad-Windows-Builder" }
 $Hashes = @{}
 
 function Add-ToolHash([string]$FileName) {

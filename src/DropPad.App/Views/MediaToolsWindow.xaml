@@ -319,8 +319,8 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Model" FontFamily="{StaticResource UiFont}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal">
-                            <Button x:Name="BgFastBtn" Content="Fast (42 MB)" Padding="11,4" Margin="0,0,6,0" Click="BgTierBtn_Click" Tag="Fast" Style="{StaticResource AccentPillButtonStyle}" />
-                            <Button x:Name="BgQualityBtn" Content="Quality • BiRefNet (467 MB)" Padding="11,4" Click="BgTierBtn_Click" Tag="Quality" Style="{StaticResource PillButtonStyle}" />
+                            <Button x:Name="BgFastBtn" Content="Fast (42 MB • Non-Comm.)" Padding="10,4" Margin="0,0,6,0" Click="BgTierBtn_Click" Tag="Fast" Style="{StaticResource AccentPillButtonStyle}" ToolTip="RMBG-1.4 (bria-rmbg-1.4 non-commercial license)" />
+                            <Button x:Name="BgQualityBtn" Content="Quality • BiRefNet (467 MB • MIT)" Padding="10,4" Click="BgTierBtn_Click" Tag="Quality" Style="{StaticResource PillButtonStyle}" ToolTip="BiRefNet FP16 (MIT license — commercial-friendly)" />
                         </StackPanel>
                     </Grid>
 

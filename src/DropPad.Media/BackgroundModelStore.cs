@@ -32,8 +32,8 @@ public sealed class BackgroundModelStore
     public static readonly BackgroundModelSpec FastSpec = new(
         Tier: BackgroundModelTier.Fast,
         Id: "rmbg-1.4-quantized",
-        DisplayName: "Fast (RMBG-1.4 Quantized)",
-        Description: "Lightweight ~42 MB local model for quick everyday cutouts.",
+        DisplayName: "Fast (RMBG-1.4 • Non-Commercial)",
+        Description: "Lightweight ~42 MB local model for quick everyday cutouts (bria-rmbg-1.4 non-commercial license).",
         FileName: "rmbg-1.4-quantized.onnx",
         DownloadUrl: "https://huggingface.co/briaai/RMBG-1.4/resolve/main/onnx/model_quantized.onnx",
         ExpectedBytes: 44_403_226L,
@@ -46,8 +46,8 @@ public sealed class BackgroundModelStore
     public static readonly BackgroundModelSpec QualitySpec = new(
         Tier: BackgroundModelTier.Quality,
         Id: "birefnet-fp16",
-        DisplayName: "Quality (BiRefNet FP16)",
-        Description: "High-accuracy ~467 MB local 1024×1024 segmentation model for fine edges & hair.",
+        DisplayName: "Quality (BiRefNet FP16 • MIT)",
+        Description: "High-accuracy ~467 MB local 1024×1024 segmentation model for fine edges & hair (MIT license).",
         FileName: "birefnet-fp16.onnx",
         DownloadUrl: "https://huggingface.co/onnx-community/BiRefNet-ONNX/resolve/main/onnx/model_fp16.onnx",
         ExpectedBytes: 489_666_272L,

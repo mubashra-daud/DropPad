@@ -3,7 +3,7 @@ using System.IO.Compression;
 namespace DropPad.Core.Services;
 
 /// <summary>
-/// Creates maximum-compression ZIP archives inside private DropShelf staging directories.
+/// Creates maximum-compression ZIP archives inside private DropPad staging directories.
 /// Preserves duplicate filenames from different source directories under Source-N folders
 /// and deletes partial archives on cancellation or error.
 /// </summary>
@@ -132,7 +132,13 @@ public sealed class ZipArchiveService
             }
             else if (Directory.Exists(trimmed))
             {
-                var files = Directory.EnumerateFiles(trimmed, "*", SearchOption.AllDirectories).ToList();
+                var enumOptions = new EnumerationOptions
+                {
+                    RecurseSubdirectories = true,
+                    IgnoreInaccessible = true,
+                    AttributesToSkip = FileAttributes.ReparsePoint
+                };
+                var files = Directory.EnumerateFiles(trimmed, "*", enumOptions).ToList();
                 if (files.Count == 0)
                 {
                     entries.Add((trimmed, prefix + name + "/", true));
@@ -167,7 +173,7 @@ public sealed class ZipArchiveService
             }
         }
 
-        return $"DropShelf-{DateTime.Now:yyyyMMdd-HHmmss}.zip";
+        return $"DropPad-{DateTime.Now:yyyyMMdd-HHmmss}.zip";
     }
 
     private static void TryDeleteDirectory(string dir)

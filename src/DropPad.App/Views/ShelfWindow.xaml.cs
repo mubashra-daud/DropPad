@@ -563,11 +563,14 @@ public partial class ShelfWindow : Window
 
     private void OpenSmartLinkBtn_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: ShelfItem item } && !string.IsNullOrWhiteSpace(item.LinkUrl))
+        if (sender is Button { Tag: ShelfItem item }
+            && !string.IsNullOrWhiteSpace(item.LinkUrl)
+            && Uri.TryCreate(item.LinkUrl.Trim(), UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
         {
             try
             {
-                Process.Start(new ProcessStartInfo(item.LinkUrl) { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
             }
             catch
             {

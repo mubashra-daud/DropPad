@@ -273,15 +273,35 @@ public partial class QuickPreviewWindow : Window
 
     private void OpenBtn_Click(object sender, RoutedEventArgs e)
     {
-        string? target = _currentItem?.Kind == ShelfItemKind.WebLink
-            ? _currentItem.LinkUrl
-            : _currentItem?.FilePath;
+        if (_currentItem is null)
+        {
+            return;
+        }
 
-        if (!string.IsNullOrWhiteSpace(target))
+        if (_currentItem.Kind == ShelfItemKind.WebLink)
+        {
+            if (!string.IsNullOrWhiteSpace(_currentItem.LinkUrl)
+                && Uri.TryCreate(_currentItem.LinkUrl.Trim(), UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+                }
+                catch
+                {
+                }
+            }
+
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_currentItem.FilePath)
+            && (File.Exists(_currentItem.FilePath) || Directory.Exists(_currentItem.FilePath)))
         {
             try
             {
-                Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(_currentItem.FilePath) { UseShellExecute = true });
             }
             catch
             {
@@ -291,11 +311,13 @@ public partial class QuickPreviewWindow : Window
 
     private void RevealBtn_Click(object sender, RoutedEventArgs e)
     {
-        if (_currentItem?.FilePath is { } path && (File.Exists(path) || Directory.Exists(path)))
+        if (_currentItem?.FilePath is { } path
+            && !path.Contains('"')
+            && (File.Exists(path) || Directory.Exists(path)))
         {
             try
             {
-                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = false });
             }
             catch
             {

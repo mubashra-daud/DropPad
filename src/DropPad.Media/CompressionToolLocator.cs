@@ -33,25 +33,31 @@ public sealed class CompressionToolLocator
         }
 
         string manifestPath = Path.Combine(ToolsDirectory, "manifest.json");
-        if (File.Exists(manifestPath))
+        // Fail closed: never execute an external helper binary unless manifest.json exists and its SHA-256 matches.
+        if (!File.Exists(manifestPath))
         {
-            try
-            {
-                var manifest = JsonSerializer.Deserialize<CompressionToolManifest>(File.ReadAllText(manifestPath));
-                if (manifest?.Sha256ByFileName is not null
-                    && manifest.Sha256ByFileName.TryGetValue(executableFileName, out var expectedHash))
-                {
-                    string actualHash = ComputeSha256Hex(candidate);
-                    if (!actualHash.Equals(expectedHash.Trim(), StringComparison.OrdinalIgnoreCase))
-                    {
-                        return null;
-                    }
-                }
-            }
-            catch
+            return null;
+        }
+
+        try
+        {
+            var manifest = JsonSerializer.Deserialize<CompressionToolManifest>(File.ReadAllText(manifestPath));
+            if (manifest?.Sha256ByFileName is null
+                || !manifest.Sha256ByFileName.TryGetValue(executableFileName, out var expectedHash)
+                || string.IsNullOrWhiteSpace(expectedHash))
             {
                 return null;
             }
+
+            string actualHash = ComputeSha256Hex(candidate);
+            if (!actualHash.Equals(expectedHash.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+        }
+        catch
+        {
+            return null;
         }
 
         return candidate;

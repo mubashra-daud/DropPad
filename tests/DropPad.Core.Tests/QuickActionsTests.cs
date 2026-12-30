@@ -166,6 +166,17 @@ public sealed class QuickActionsTests : IDisposable
         Assert.False(coordinator.IsRunning);
     }
 
+    [Fact]
+    public void FileRouting_ResolveUniqueTargetPath_BlocksTraversal()
+    {
+        var destDir = Path.Combine(_tempRoot, "safe-dest");
+        Directory.CreateDirectory(destDir);
+
+        var resolved = FileRoutingService.ResolveUniqueTargetPath(destDir, @"..\..\evil.txt", isDirectory: false);
+        Assert.StartsWith(Path.GetFullPath(destDir), Path.GetFullPath(resolved), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("evil.txt", Path.GetFileName(resolved));
+    }
+
     public void Dispose()
     {
         try

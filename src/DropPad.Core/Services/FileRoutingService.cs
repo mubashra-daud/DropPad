@@ -10,25 +10,37 @@ public sealed class FileRoutingService
 {
     public static string ResolveUniqueTargetPath(string destinationDirectory, string itemName, bool isDirectory)
     {
-        string initial = Path.Combine(destinationDirectory, itemName);
+        string safeName = Path.GetFileName(itemName.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        if (string.IsNullOrWhiteSpace(safeName) || safeName is "." or "..")
+        {
+            safeName = $"item-{Guid.NewGuid():N}";
+        }
+
+        string destFull = Path.GetFullPath(destinationDirectory);
+        string initial = Path.GetFullPath(Path.Combine(destFull, safeName));
+        if (!IsSubPathOf(initial, destFull))
+        {
+            throw new InvalidOperationException("Resolved target path escapes destination directory.");
+        }
+
         if (!File.Exists(initial) && !Directory.Exists(initial))
         {
             return initial;
         }
 
-        string stem = isDirectory ? itemName : Path.GetFileNameWithoutExtension(itemName);
-        string ext = isDirectory ? string.Empty : Path.GetExtension(itemName);
+        string stem = isDirectory ? safeName : Path.GetFileNameWithoutExtension(safeName);
+        string ext = isDirectory ? string.Empty : Path.GetExtension(safeName);
 
         for (int n = 2; n < 10_000; n++)
         {
-            string candidate = Path.Combine(destinationDirectory, $"{stem} ({n}){ext}");
+            string candidate = Path.Combine(destFull, $"{stem} ({n}){ext}");
             if (!File.Exists(candidate) && !Directory.Exists(candidate))
             {
                 return candidate;
             }
         }
 
-        return Path.Combine(destinationDirectory, $"{stem}-{Guid.NewGuid():N}{ext}");
+        return Path.Combine(destFull, $"{stem}-{Guid.NewGuid():N}{ext}");
     }
 
     public async Task<OperationOutcome> RouteToDirectoryAsync(
@@ -189,13 +201,19 @@ public sealed class FileRoutingService
         Directory.CreateDirectory(destDir);
         try
         {
-            foreach (var file in Directory.EnumerateFiles(srcDir))
+            var topOnlyNoSymlinks = new EnumerationOptions
+            {
+                RecurseSubdirectories = false,
+                AttributesToSkip = FileAttributes.ReparsePoint
+            };
+
+            foreach (var file in Directory.EnumerateFiles(srcDir, "*", topOnlyNoSymlinks))
             {
                 ct.ThrowIfCancellationRequested();
                 CopyFileWithCancel(file, Path.Combine(destDir, Path.GetFileName(file)), ct);
             }
 
-            foreach (var subDir in Directory.EnumerateDirectories(srcDir))
+            foreach (var subDir in Directory.EnumerateDirectories(srcDir, "*", topOnlyNoSymlinks))
             {
                 ct.ThrowIfCancellationRequested();
                 CopyDirectoryRecursive(subDir, Path.Combine(destDir, Path.GetFileName(subDir)), ct);

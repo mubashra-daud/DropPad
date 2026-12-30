@@ -218,6 +218,31 @@ public sealed class MediaToolsTests : IDisposable
         }
     }
 
+    [Fact]
+    public void CompressionToolLocator_FailsClosedWhenManifestMissingOrMismatched()
+    {
+        var toolsDir = Path.Combine(_tempRoot, "tools-audit");
+        Directory.CreateDirectory(toolsDir);
+        var fakeExe = Path.Combine(toolsDir, "oxipng.exe");
+        File.WriteAllText(fakeExe, "not-a-real-binary");
+
+        var locator = new CompressionToolLocator(toolsDir);
+
+        // Without manifest.json, must refuse to execute!
+        Assert.Null(locator.TryResolveVerifiedTool("oxipng.exe"));
+
+        // With wrong hash, must refuse to execute!
+        File.WriteAllText(Path.Combine(toolsDir, "manifest.json"),
+            """{"Sha256ByFileName":{"oxipng.exe":"0000000000000000000000000000000000000000000000000000000000000000"}}""");
+        Assert.Null(locator.TryResolveVerifiedTool("oxipng.exe"));
+
+        // With exact SHA-256 hash, resolves cleanly.
+        string exactHash = CompressionToolLocator.ComputeSha256Hex(fakeExe);
+        File.WriteAllText(Path.Combine(toolsDir, "manifest.json"),
+            $"{{\"Sha256ByFileName\":{{\"oxipng.exe\":\"{exactHash}\"}}}}");
+        Assert.Equal(fakeExe, locator.TryResolveVerifiedTool("oxipng.exe"));
+    }
+
     private string CreateSamplePdf(string fileName, int pageCount, double widthPt, double heightPt)
     {
         var path = Path.Combine(_tempRoot, fileName);
