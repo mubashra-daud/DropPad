@@ -433,8 +433,8 @@ public sealed class MainShelfViewModel : ObservableObject
 
     public void SaveShelfDimensions(double width, double height)
     {
-        double w = Math.Clamp(Math.Round(width), 280, 1600);
-        double h = Math.Clamp(Math.Round(height), 230, 1400);
+        double w = Math.Clamp(Math.Round(width), 220, 1600);
+        double h = Math.Clamp(Math.Round(height), 260, 1400);
         if (Math.Abs(_settings.ShelfWidth - w) < 2 && Math.Abs(_settings.ShelfHeight - h) < 2)
         {
             return;

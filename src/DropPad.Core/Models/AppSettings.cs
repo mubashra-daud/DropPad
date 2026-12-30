@@ -20,8 +20,8 @@ public sealed class AppSettings
     public bool SoundEnabled { get; set; } = true;
     public bool ShowActionGrid { get; set; } = true;
     public bool SidebarExpanded { get; set; } = true;
-    public double ShelfWidth { get; set; } = 320;
-    public double ShelfHeight { get; set; } = 560;
+    public double ShelfWidth { get; set; } = 240;
+    public double ShelfHeight { get; set; } = 520;
 
     // Memory-only Clipboard History preferences (history itself is NEVER persisted to disk).
     public bool ClipboardHistoryEnabled { get; set; } = false;

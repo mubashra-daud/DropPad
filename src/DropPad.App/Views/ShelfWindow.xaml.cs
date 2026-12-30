@@ -29,14 +29,15 @@ public partial class ShelfWindow : Window
         DataContext = viewModel;
 
         _suppressSizeSave = true;
-        // Migrate previous wider defaults (440x360 or 384x580) to the sleek narrow portrait proportion (320x560).
+        // Migrate previous wider defaults to the sleek narrow portrait proportion (240x520).
         double initialW = viewModel.Settings.ShelfWidth;
         double initialH = viewModel.Settings.ShelfHeight;
         if ((Math.Abs(initialW - 440) < 1 && Math.Abs(initialH - 360) < 1)
-            || (Math.Abs(initialW - 384) < 1 && Math.Abs(initialH - 580) < 1))
+            || (Math.Abs(initialW - 384) < 1 && Math.Abs(initialH - 580) < 1)
+            || (Math.Abs(initialW - 320) < 1 && Math.Abs(initialH - 560) < 1))
         {
-            initialW = 320;
-            initialH = 560;
+            initialW = 240;
+            initialH = 520;
             viewModel.SaveShelfDimensions(initialW, initialH);
         }
 
