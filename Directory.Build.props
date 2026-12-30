@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Authors>DropShelf Contributors</Authors>
+    <Product>DropShelf for Windows</Product>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

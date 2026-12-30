@@ -1,0 +1,853 @@
+<Window x:Class="DropShelf.App.Views.ShelfWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="DropPad"
+        Icon="pack://application:,,,/Assets/DropPad.ico"
+        Width="440"
+        Height="360"
+        MinWidth="372"
+        MinHeight="230"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        AllowDrop="True"
+        Background="Transparent"
+        SizeChanged="Window_SizeChanged"
+        PreviewDragEnter="Window_PreviewDragEnter"
+        PreviewDragOver="Window_PreviewDragOver"
+        PreviewDragLeave="Window_PreviewDragLeave"
+        PreviewDrop="Window_PreviewDrop"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        MouseLeave="Window_MouseLeave"
+        PreviewMouseDown="Window_PreviewMouseDown">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            GlassFrameThickness="-1"
+                            ResizeBorderThickness="6"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
+    <Grid>
+        <!-- Dedicated Acrylic Backdrop Tint (opacity never dims foreground text or icons) -->
+        <Border Background="{DynamicResource ShelfBackdropTintBrush}"
+                Opacity="{Binding SurfaceOpacity}" />
+
+        <!-- Crisp 100%-opacity Foreground Content -->
+        <Grid Margin="14,11,14,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Zone 1: Clean, Calm Header (Drag to move • Double-click to maximize/restore) -->
+            <Grid Grid.Row="0"
+                  Margin="0,0,0,8"
+                  Background="Transparent"
+                  MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- DropPad Logo + Clear Files | Clipboard Tab Pills -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="pack://application:,,,/Assets/DropPad.png"
+                           Width="20"
+                           Height="20"
+                           Margin="0,0,7,0"
+                           VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           ToolTip="DropPad" />
+
+                    <Border Padding="2"
+                            CornerRadius="7"
+                            Background="{DynamicResource SubtleFillBrush}"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Files"
+                                    Padding="9,3"
+                                    FontFamily="{StaticResource UiFont}"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand"
+                                    Click="FilesTabBtn_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="5.5" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsShelfViewVisible}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource HoverFillBrush}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="Clipboard"
+                                    Padding="9,3"
+                                    FontFamily="{StaticResource UiFont}"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand"
+                                    Click="ClipboardViewBtn_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="5.5" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsClipboardViewOpen}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource HoverFillBrush}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding ItemCountCaption}"
+                           FontFamily="{StaticResource UiFont}"
+                           FontSize="11"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           VerticalAlignment="Center"
+                           Margin="8,0,0,0"
+                           Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}" />
+
+                <!-- 1-Click Compact Copy / Cut Pill -->
+                <Button Grid.Column="2"
+                        Content="{Binding TransferModeLabel}"
+                        Margin="0,0,6,0"
+                        Padding="8,2"
+                        FontFamily="{StaticResource UiFont}"
+                        FontSize="10.5"
+                        FontWeight="SemiBold"
+                        VerticalAlignment="Center"
+                        Cursor="Hand"
+                        Click="ToggleModeBtn_Click"
+                        ToolTip="Click to switch between Copy (keep originals) and Cut (move files)">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Background" Value="{DynamicResource SelectedFillBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}"
+                                                CornerRadius="6"
+                                                Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCutMode}" Value="True">
+                                    <Setter Property="Background" Value="#28F59E0B" />
+                                    <Setter Property="Foreground" Value="{DynamicResource CutAccentBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <!-- Quiet Header Icons -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Opacity="0.86">
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            Content="&#xE722;"
+                            Click="CaptureBtn_Click"
+                            ToolTip="Capture Screenshot to Shelf (Ctrl+Alt+S)" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            Content="&#xE81C;"
+                            Click="HistoryBtn_Click"
+                            ToolTip="Recent Drops" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            Content="&#xE713;"
+                            Click="PreferencesBtn_Click"
+                            ToolTip="Preferences (Ctrl+,)" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            Content="{Binding CollapseFluentGlyph}"
+                            Click="CollapseBtn_Click"
+                            ToolTip="{Binding CollapseTooltip}" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            Content="&#xE711;"
+                            FontSize="10"
+                            Click="HideBtn_Click"
+                            ToolTip="Hide (Ctrl+Shift+Y)" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Zone 2: Main Canvas (Files & Smart Cards OR Memory-Only Clipboard) -->
+            <Grid Grid.Row="1" MinHeight="110">
+                <!-- SHELF VIEW -->
+                <Border CornerRadius="10"
+                        Visibility="{Binding IsShelfViewVisible, Converter={StaticResource BoolToVis}}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderBrush" Value="Transparent" />
+                            <Setter Property="BorderThickness" Value="1.5" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDragOver}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource DropHighlightBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+
+                    <Grid>
+                        <!-- Clean Minimal Empty State -->
+                        <StackPanel HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Margin="0,16"
+                                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="&#xE896;"
+                                       FontFamily="{StaticResource FluentIconFont}"
+                                       FontSize="22"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,8" />
+                            <TextBlock Text="Drop files, links, colors, or text"
+                                       FontFamily="{StaticResource UiFont}"
+                                       FontSize="13"
+                                       FontWeight="Medium"
+                                       HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Text="Ctrl+V to paste  •  Ctrl+Alt+S to snip screenshot"
+                                       FontFamily="{StaticResource UiFont}"
+                                       FontSize="11"
+                                       HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+
+                        <!-- Staged File & Smart Content Cards -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl ItemsSource="{Binding Items}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="CardBorder"
+                                                Margin="0,0,0,3"
+                                                Padding="8,7"
+                                                CornerRadius="8"
+                                                Cursor="Hand"
+                                                PreviewMouseLeftButtonDown="ItemCard_MouseLeftButtonDown"
+                                                PreviewMouseMove="ItemCard_MouseMove">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="Transparent" />
+                                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                                    <Setter Property="BorderThickness" Value="1" />
+                                                    <Style.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource HoverFillBrush}" />
+                                                        </Trigger>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SelectedFillBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SelectedBorderBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="34" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- Thumbnail / Color Swatch / Smart Badge -->
+                                                <Grid Grid.Column="0" Width="32" Height="32" VerticalAlignment="Center">
+                                                    <Border Width="32" Height="32" CornerRadius="6" ClipToBounds="True"
+                                                            Visibility="{Binding IsFileBased, Converter={StaticResource BoolToVis}}">
+                                                        <Image Source="{Binding Icon}"
+                                                               Width="32"
+                                                               Height="32"
+                                                               Stretch="UniformToFill"
+                                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                                    </Border>
+
+                                                    <Border Width="32" Height="32" CornerRadius="7"
+                                                            Background="{Binding SwatchBrush}"
+                                                            BorderBrush="{DynamicResource ShelfBorderBrush}"
+                                                            BorderThickness="1"
+                                                            Visibility="{Binding IsColorSwatch, Converter={StaticResource BoolToVis}}" />
+
+                                                    <Border Width="32" Height="32" CornerRadius="7"
+                                                            Background="{DynamicResource SubtleFillBrush}">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsWebLink}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsTextSnippet}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding SmartGlyph}"
+                                                                   FontFamily="{StaticResource FluentIconFont}"
+                                                                   FontSize="14.5"
+                                                                   Foreground="{DynamicResource AccentHoverBrush}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center" />
+                                                    </Border>
+                                                </Grid>
+
+                                                <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0"
+                                                                   Text="&#xE840;"
+                                                                   FontFamily="{StaticResource FluentIconFont}"
+                                                                   FontSize="10"
+                                                                   Foreground="{DynamicResource AccentHoverBrush}"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="0,0,5,0"
+                                                                   Visibility="{Binding IsPinned, Converter={StaticResource BoolToVis}}" />
+                                                        <TextBlock Grid.Column="1"
+                                                                   Text="{Binding DisplayName}"
+                                                                   FontFamily="{StaticResource UiFont}"
+                                                                   FontSize="12.5"
+                                                                   FontWeight="Medium"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Subtitle}"
+                                                               FontFamily="{StaticResource UiFont}"
+                                                               FontSize="10.5"
+                                                               Margin="0,1,0,0"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                                </StackPanel>
+
+                                                <!-- Hover-reveal Row Actions -->
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <StackPanel.Style>
+                                                        <Style TargetType="StackPanel">
+                                                            <Setter Property="Opacity" Value="0" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True">
+                                                                    <Setter Property="Opacity" Value="1" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </StackPanel.Style>
+
+                                                    <Button Style="{StaticResource IconButtonStyle}"
+                                                            Content="&#xE8A7;"
+                                                            Width="24" Height="24" FontSize="11.5"
+                                                            Visibility="{Binding IsWebLink, Converter={StaticResource BoolToVis}}"
+                                                            Tag="{Binding Model}"
+                                                            Click="OpenSmartLinkBtn_Click"
+                                                            ToolTip="Open in Browser" />
+
+                                                    <Button Style="{StaticResource IconButtonStyle}"
+                                                            Content="&#xE8C8;"
+                                                            Width="24" Height="24" FontSize="11.5"
+                                                            Visibility="{Binding IsSmartContent, Converter={StaticResource BoolToVis}}"
+                                                            Tag="{Binding Model}"
+                                                            Click="CopySmartContentBtn_Click"
+                                                            ToolTip="Copy to Clipboard" />
+
+                                                    <Button Style="{StaticResource IconButtonStyle}"
+                                                            Content="&#xE8D2;"
+                                                            Width="24" Height="24" FontSize="11"
+                                                            Visibility="{Binding IsImageFile, Converter={StaticResource BoolToVis}}"
+                                                            Tag="{Binding Model}"
+                                                            Click="OcrCardBtn_Click"
+                                                            ToolTip="Extract Text (Windows OCR)" />
+
+                                                    <Button Style="{StaticResource IconButtonStyle}"
+                                                            Content="{Binding PinGlyph}"
+                                                            Width="24" Height="24" FontSize="11"
+                                                            Visibility="{Binding CanPin, Converter={StaticResource BoolToVis}}"
+                                                            Tag="{Binding Id}"
+                                                            Click="PinCardBtn_Click"
+                                                            ToolTip="{Binding PinTooltip}" />
+
+                                                    <Button Style="{StaticResource IconButtonStyle}"
+                                                            Content="&#xE7B3;"
+                                                            Width="24" Height="24" FontSize="11.5"
+                                                            Tag="{Binding Model}"
+                                                            Click="PreviewCardBtn_Click"
+                                                            ToolTip="Quick Preview (Space)" />
+
+                                                    <Button Style="{StaticResource IconButtonStyle}"
+                                                            Content="&#xE740;"
+                                                            Width="24" Height="24" FontSize="11"
+                                                            Visibility="{Binding IsStack, Converter={StaticResource BoolToVis}}"
+                                                            Tag="{Binding Id}"
+                                                            Click="SplitStackBtn_Click"
+                                                            ToolTip="Split stack" />
+
+                                                    <Button Style="{StaticResource IconButtonStyle}"
+                                                            Content="&#xE711;"
+                                                            Width="24" Height="24" FontSize="9.5"
+                                                            Tag="{Binding Id}"
+                                                            Click="RemoveCardBtn_Click"
+                                                            ToolTip="Remove" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- MEMORY-ONLY CLIPBOARD VIEW -->
+                <Grid Visibility="{Binding IsClipboardViewOpen, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="2,0,2,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox x:Name="ClipboardInlineToggle"
+                                  Grid.Column="0"
+                                  IsChecked="{Binding IsClipboardEnabled, Mode=OneWay}"
+                                  Content="Clipboard History"
+                                  FontSize="12"
+                                  Click="ClipboardInlineToggle_Click" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding ClipboardExpiryLabel}"
+                                   FontFamily="{StaticResource UiFont}"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0" />
+                        <Button Grid.Column="2"
+                                Style="{StaticResource GhostButtonStyle}"
+                                Content="Clear"
+                                FontSize="11"
+                                IsEnabled="{Binding HasClipboardEntries}"
+                                Click="ClearClipboardBtn_Click" />
+                    </Grid>
+
+                    <StackPanel Grid.Row="1"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="12">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasClipboardEntries}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="&#xE77F;"
+                                   FontFamily="{StaticResource FluentIconFont}"
+                                   FontSize="20"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,6" />
+                        <TextBlock Text="Memory-only clipboard history"
+                                   FontFamily="{StaticResource UiFont}"
+                                   FontSize="12.5"
+                                   FontWeight="Medium"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="Enable above and copy text with Ctrl+C. Clears on lock, sleep, or quit."
+                                   FontFamily="{StaticResource UiFont}"
+                                   FontSize="10.5"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Margin="12,3,12,0" />
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Visibility="{Binding HasClipboardEntries, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding ClipboardEntries}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="ClipCard"
+                                            Margin="0,0,0,3"
+                                            Padding="9,7"
+                                            CornerRadius="8"
+                                            Cursor="Hand"
+                                            PreviewMouseLeftButtonDown="ClipboardCard_MouseLeftButtonDown"
+                                            PreviewMouseMove="ClipboardCard_MouseMove">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource HoverFillBrush}" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                <TextBlock Text="{Binding PreviewText}"
+                                                           FontFamily="{StaticResource UiFont}"
+                                                           FontSize="12"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="{Binding Subtitle}"
+                                                           FontFamily="{StaticResource UiFont}"
+                                                           FontSize="10"
+                                                           Margin="0,2,0,0"
+                                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource IconButtonStyle}"
+                                                        Content="{Binding PinGlyph}"
+                                                        Width="24" Height="24" FontSize="11"
+                                                        Tag="{Binding Id}"
+                                                        Click="PinClipboardBtn_Click"
+                                                        ToolTip="Pin / Unpin" />
+                                                <Button Style="{StaticResource IconButtonStyle}"
+                                                        Content="&#xE7B3;"
+                                                        Width="24" Height="24" FontSize="11"
+                                                        Tag="{Binding Entry}"
+                                                        Click="PreviewClipboardBtn_Click"
+                                                        ToolTip="Read full text" />
+                                                <Button Style="{StaticResource IconButtonStyle}"
+                                                        Content="&#xE711;"
+                                                        Width="24" Height="24" FontSize="9.5"
+                                                        Tag="{Binding Id}"
+                                                        Click="RemoveClipboardBtn_Click"
+                                                        ToolTip="Remove" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+            <!-- Contextual Batch Strip (Only appears when Shelf View has items) -->
+            <Grid Grid.Row="2" Margin="0,8,0,2">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding HasItems}" Value="True" />
+                                    <Condition Binding="{Binding IsShelfViewVisible}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="DragAllPill"
+                        Grid.Column="0"
+                        Background="{DynamicResource SubtleFillBrush}"
+                        CornerRadius="7"
+                        Padding="9,4.5"
+                        Cursor="SizeAll"
+                        Visibility="{Binding HasFileItems, Converter={StaticResource BoolToVis}}"
+                        ToolTip="Drag to drop all staged files at once"
+                        PreviewMouseLeftButtonDown="DragAllPill_MouseLeftButtonDown"
+                        PreviewMouseMove="DragAllPill_MouseMove">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE76F;"
+                                   FontFamily="{StaticResource FluentIconFont}"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,5,0" />
+                        <TextBlock Text="Drag All"
+                                   FontFamily="{StaticResource UiFont}"
+                                   FontSize="11"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <Button Grid.Column="2"
+                        Content="{Binding StackButtonLabel}"
+                        IsEnabled="{Binding CanStackOrUnstack}"
+                        Padding="9,4.5"
+                        FontSize="11"
+                        Click="StackBtn_Click"
+                        ToolTip="Combine files into a single stack or expand">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource PillButtonStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasStackedItems}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <Button Grid.Column="4"
+                        Style="{StaticResource GhostButtonStyle}"
+                        Content="Clear"
+                        FontSize="11"
+                        Click="ClearBtn_Click"
+                        ToolTip="Clear unpinned items (pinned stay safe)" />
+            </Grid>
+
+            <!-- Active Operation Progress -->
+            <Border Grid.Row="3"
+                    Margin="0,8,0,0"
+                    Padding="10,7"
+                    CornerRadius="8"
+                    Background="{DynamicResource SubtleFillBrush}"
+                    Visibility="{Binding IsOperationRunning, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0"
+                               Text="{Binding OperationDetail}"
+                               FontFamily="{StaticResource UiFont}"
+                               FontSize="11"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,5"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                    <Button Grid.Row="0" Grid.Column="1"
+                            Style="{StaticResource GhostButtonStyle}"
+                            Content="Cancel"
+                            FontSize="10.5"
+                            Padding="6,2"
+                            Margin="0,0,0,4"
+                            Click="CancelOpBtn_Click" />
+
+                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="2"
+                                 Height="3"
+                                 Minimum="0"
+                                 Maximum="100"
+                                 Value="{Binding OperationPercent, Mode=OneWay}"
+                                 IsIndeterminate="{Binding IsOperationIndeterminate, Mode=OneWay}"
+                                 Foreground="{DynamicResource AccentBrush}"
+                                 Background="{DynamicResource HoverFillBrush}"
+                                 BorderThickness="0" />
+                </Grid>
+            </Border>
+
+            <!-- Collapsible Recent Drops History Drawer -->
+            <Border Grid.Row="4"
+                    Margin="0,8,0,0"
+                    Padding="10,8"
+                    CornerRadius="9"
+                    Background="{DynamicResource SubtleFillBrush}"
+                    Visibility="{Binding IsHistoryOpen, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="RECENT DROPS"
+                                   FontFamily="{StaticResource UiFont}"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Style="{StaticResource GhostButtonStyle}" Content="Restore All" FontSize="10.5" Padding="6,2" IsEnabled="{Binding HasHistory}" Click="RestoreAllHistoryBtn_Click" />
+                        <Button Grid.Column="2" Style="{StaticResource GhostButtonStyle}" Content="Clear" FontSize="10.5" Padding="6,2" IsEnabled="{Binding HasHistory}" Click="ClearHistoryBtn_Click" />
+                    </Grid>
+
+                    <TextBlock Text="No recent items."
+                               FontFamily="{StaticResource UiFont}"
+                               FontSize="11"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               Margin="0,2">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasHistory}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding HistoryEntries}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="18" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Image Grid.Column="0" Source="{Binding Icon}" Width="14" Height="14" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontFamily="{StaticResource UiFont}" FontSize="11" Margin="5,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <Button Grid.Column="2" Style="{StaticResource GhostButtonStyle}" Content="Restore" FontSize="10" Padding="5,2" Tag="{Binding Id}" Click="RestoreHistoryEntryBtn_Click" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- Quiet Status Whisper -->
+            <TextBlock Grid.Row="5"
+                       Text="{Binding StatusMessage}"
+                       FontFamily="{StaticResource UiFont}"
+                       FontSize="10.5"
+                       HorizontalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource AccentHoverBrush}"
+                       Margin="0,6,0,0"
+                       Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVis}}" />
+
+            <!-- Zone 3: Sleek Rounded Glass Bottom Action Tiles (Icon + Crisp Label) -->
+            <UniformGrid Grid.Row="6" Columns="7" Margin="0,10,0,0">
+                <UniformGrid.Style>
+                    <Style TargetType="UniformGrid">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding ShowActionGrid}" Value="True" />
+                                    <Condition Binding="{Binding IsShelfViewVisible}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </UniformGrid.Style>
+
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="0,0,4,0" Tag="Zip" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Compress staged or dropped files into a ZIP">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xF012;" FontFamily="{StaticResource FluentIconFont}" FontSize="14.5" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Zip" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="2,0" Tag="CopyPath" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Copy file path(s) to clipboard">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Path" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="2,0" Tag="Desktop" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Send files to Desktop">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Desktop" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="2,0" Tag="Downloads" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Send files to Downloads">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE896;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Downloads" FontFamily="{StaticResource UiFont}" FontSize="9.5" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="2,0" Tag="Share" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Open Windows Share Sheet">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE72D;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Share" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="2,0" Tag="MediaTools" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Media Tools: Convert, Compress, PDF &amp; Remove BG">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xEB9F;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Tools" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource DangerBottomActionButtonStyle}" Margin="4,0,0,0" Tag="Trash" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Move files to Windows Recycle Bin">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE74D;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Trash" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
+        </Grid>
+    </Grid>
+</Window>

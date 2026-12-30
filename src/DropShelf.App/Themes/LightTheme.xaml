@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Pure tint colors (opacity controlled cleanly by backdrop layer, never dimming foreground text) -->
+    <SolidColorBrush x:Key="ShelfBackdropTintBrush" Color="#F4F6FA" />
+    <SolidColorBrush x:Key="HairlineBrush" Color="#140F172A" />
+    <SolidColorBrush x:Key="SubtleFillBrush" Color="#0A0F172A" />
+    <SolidColorBrush x:Key="HoverFillBrush" Color="#120F172A" />
+    <SolidColorBrush x:Key="PressedFillBrush" Color="#1C0F172A" />
+    <SolidColorBrush x:Key="SelectedFillBrush" Color="#1C2563EB" />
+    <SolidColorBrush x:Key="SelectedBorderBrush" Color="#AA2563EB" />
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#CCFFFFFF" />
+    <SolidColorBrush x:Key="InputBorderBrush" Color="#240F172A" />
+    <SolidColorBrush x:Key="PillFillBrush" Color="#120F172A" />
+
+    <!-- Legacy keys kept mapped for full compatibility -->
+    <SolidColorBrush x:Key="ShelfSurfaceBrush" Color="#D8F4F6FA" />
+    <SolidColorBrush x:Key="ShelfBorderBrush" Color="#180F172A" />
+    <SolidColorBrush x:Key="ShelfSubtleSurfaceBrush" Color="#0B0F172A" />
+    <SolidColorBrush x:Key="DockSurfaceBrush" Color="#0C0F172A" />
+    <SolidColorBrush x:Key="CardSurfaceBrush" Color="#99FFFFFF" />
+    <SolidColorBrush x:Key="CardHoverBrush" Color="#E6FFFFFF" />
+    <SolidColorBrush x:Key="CardSelectedBrush" Color="#1C2563EB" />
+    <SolidColorBrush x:Key="CardSelectedBorderBrush" Color="#BB2563EB" />
+
+    <!-- Crisp dark slate typography -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#475569" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#64748B" />
+
+    <!-- Refined accents -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#2563EB" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#3B82F6" />
+    <SolidColorBrush x:Key="CutAccentBrush" Color="#D97706" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+    <SolidColorBrush x:Key="DangerFillBrush" Color="#1CDC2626" />
+    <SolidColorBrush x:Key="DropHighlightBrush" Color="#202563EB" />
+    <SolidColorBrush x:Key="ScrollbarThumbBrush" Color="#260F172A" />
+    <SolidColorBrush x:Key="ScrollbarThumbHoverBrush" Color="#440F172A" />
+</ResourceDictionary>

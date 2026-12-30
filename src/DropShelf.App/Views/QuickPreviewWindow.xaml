@@ -1,0 +1,104 @@
+<Window x:Class="DropShelf.App.Views.QuickPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="DropPad Quick Preview"
+        Icon="pack://application:,,,/Assets/DropPad.ico"
+        Width="440"
+        MaxHeight="520"
+        SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Transparent"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            GlassFrameThickness="-1"
+                            ResizeBorderThickness="0"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid>
+        <Border Background="{DynamicResource ShelfBackdropTintBrush}" Opacity="0.90" />
+
+        <Grid Margin="16,13,16,14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,10" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock x:Name="TitleText" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock x:Name="MetadataText" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" />
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource IconButtonStyle}" Content="&#xE711;" FontSize="10.5" Click="CloseBtn_Click" ToolTip="Close (Space or Esc)" />
+            </Grid>
+
+            <!-- Preview Area -->
+            <Border Grid.Row="1"
+                    CornerRadius="10"
+                    Background="{DynamicResource SubtleFillBrush}"
+                    Padding="8"
+                    MinHeight="180"
+                    MaxHeight="360">
+                <Grid>
+                    <Image x:Name="PreviewImage"
+                           MaxHeight="340"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           Visibility="Collapsed" />
+
+                    <ScrollViewer x:Name="TextPreviewScroller"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  Visibility="Collapsed">
+                        <TextBlock x:Name="TextPreviewBlock"
+                                   FontFamily="Cascadia Mono, Consolas, monospace"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextWrapping="NoWrap"
+                                   Margin="4" />
+                    </ScrollViewer>
+
+                    <ScrollViewer x:Name="StackPreviewScroller"
+                                  VerticalScrollBarVisibility="Auto"
+                                  Visibility="Collapsed">
+                        <ItemsControl x:Name="StackItemsList" Margin="4">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Footer -->
+            <Grid Grid.Row="2" Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="PathText" Grid.Column="0" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Button x:Name="OcrBtn" Grid.Column="1" Style="{StaticResource PillButtonStyle}" Content="Extract Text" FontSize="11" Padding="10,4" Margin="0,0,6,0" Visibility="Collapsed" Click="OcrBtn_Click" ToolTip="Extract text using Windows OCR" />
+                <Button x:Name="RevealBtn" Grid.Column="2" Style="{StaticResource PillButtonStyle}" Content="Explorer" FontSize="11" Padding="10,4" Margin="0,0,6,0" Click="RevealBtn_Click" />
+                <Button x:Name="OpenBtn" Grid.Column="3" Style="{StaticResource AccentPillButtonStyle}" Content="Open" FontSize="11" Padding="12,4" Click="OpenBtn_Click" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
