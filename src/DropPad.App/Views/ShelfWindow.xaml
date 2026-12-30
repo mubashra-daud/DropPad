@@ -783,8 +783,8 @@
                        Margin="0,6,0,0"
                        Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVis}}" />
 
-            <!-- Zone 3: Sleek Rounded Glass Bottom Action Tiles (Icon + Crisp Label) -->
-            <UniformGrid Grid.Row="6" Columns="7" Margin="0,10,0,0">
+            <!-- Zone 3: Sleek 4x2 Rounded Glass Bottom Action Tiles (Icon + Crisp Label) -->
+            <UniformGrid Grid.Row="6" Columns="4" Rows="2" Margin="-3,10,-3,0">
                 <UniformGrid.Style>
                     <Style TargetType="UniformGrid">
                         <Setter Property="Visibility" Value="Collapsed" />
@@ -800,52 +800,59 @@
                     </Style>
                 </UniformGrid.Style>
 
-                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="0,0,4,0" Tag="Zip" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Compress staged or dropped files into a ZIP">
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="3" Tag="Zip" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Compress staged or dropped files into a ZIP">
                     <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="&#xF012;" FontFamily="{StaticResource FluentIconFont}" FontSize="14.5" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Zip" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="Zip" FontFamily="{StaticResource UiFont}" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
                 </Button>
 
-                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="2,0" Tag="CopyPath" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Copy file path(s) to clipboard">
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="3" Tag="CopyPath" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Copy file path(s) to clipboard">
                     <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Path" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="Path" FontFamily="{StaticResource UiFont}" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
                 </Button>
 
-                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="2,0" Tag="Desktop" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Send files to Desktop">
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="3" Tag="Desktop" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Send files to Desktop">
                     <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Desktop" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="Desktop" FontFamily="{StaticResource UiFont}" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
                 </Button>
 
-                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="2,0" Tag="Downloads" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Send files to Downloads">
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="3" Tag="Downloads" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Send files to Downloads">
                     <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="&#xE896;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Downloads" FontFamily="{StaticResource UiFont}" FontSize="9.5" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="Downloads" FontFamily="{StaticResource UiFont}" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
                 </Button>
 
-                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="2,0" Tag="Share" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Open Windows Share Sheet">
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="3" Tag="Share" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Open Windows Share Sheet">
                     <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="&#xE72D;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Share" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="Share" FontFamily="{StaticResource UiFont}" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
                 </Button>
 
-                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="2,0" Tag="MediaTools" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Media Tools: Convert, Compress, PDF &amp; Remove BG">
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="3" Tag="Images" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Image Tools: Convert, Resize, Compress &amp; Remove BG">
                     <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="&#xEB9F;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Tools" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="Images" FontFamily="{StaticResource UiFont}" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
                 </Button>
 
-                <Button Style="{StaticResource DangerBottomActionButtonStyle}" Margin="4,0,0,0" Tag="Trash" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Move files to Windows Recycle Bin">
+                <Button Style="{StaticResource BottomActionButtonStyle}" Margin="3" Tag="Pdf" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="PDF Tools: Merge, Extract Pages &amp; Images to PDF">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xEA90;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="PDF" FontFamily="{StaticResource UiFont}" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource DangerBottomActionButtonStyle}" Margin="3" Tag="Trash" Click="ActionTile_Click" IsEnabled="{Binding CanExecuteActions}" ToolTip="Move files to Windows Recycle Bin">
                     <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="&#xE74D;" FontFamily="{StaticResource FluentIconFont}" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Trash" FontFamily="{StaticResource UiFont}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="Trash" FontFamily="{StaticResource UiFont}" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
                 </Button>
             </UniformGrid>
