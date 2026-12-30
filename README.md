@@ -26,7 +26,7 @@
 ## See it in action
 
 <p align="center">
-  <img src="docs/demo.gif" alt="DropPad Demo - Drag files, Pin, Windows OCR, Zip, and Drag to any app" width="820" />
+  <img src="docs/demo.gif" alt="DropPad 4K Demo - Drag files, Pin, Windows OCR, Zip, and Drag to any app" width="100%" />
 </p>
 
 ## Download for Windows
