@@ -24,6 +24,10 @@
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
 
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
     <Grid>
         <Border Background="{DynamicResource ShelfBackdropTintBrush}"
                 Opacity="{Binding SurfaceOpacity}" />
@@ -34,12 +38,20 @@
                        FontSize="11.5"
                        HorizontalAlignment="Center"
                        Foreground="{DynamicResource TextSecondaryBrush}" />
+            <Image Source="pack://application:,,,/Assets/DropPad.png"
+                   Width="18"
+                   Height="18"
+                   Margin="0,7,0,0"
+                   HorizontalAlignment="Center"
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" />
             <Border Margin="0,7,0,0"
                     MinWidth="18"
                     Height="18"
                     CornerRadius="9"
                     Background="{DynamicResource AccentBrush}"
-                    HorizontalAlignment="Center">
+                    HorizontalAlignment="Center"
+                    Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="{Binding ItemBadgeCount}"
                            FontSize="10"
                            FontWeight="SemiBold"

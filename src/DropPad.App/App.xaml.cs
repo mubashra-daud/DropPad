@@ -119,7 +119,14 @@ public partial class App : Application
             if (_autoSummonedWhileEmpty && _shelfStore.IsEmpty && _viewModel is { IsDragOver: false })
             {
                 _autoSummonedWhileEmpty = false;
-                HideAll();
+                if (_viewModel.Settings.AutoHideAfterDrop)
+                {
+                    CollapseToEdgeTab();
+                }
+                else
+                {
+                    HideAll();
+                }
             }
         };
 
@@ -127,8 +134,7 @@ public partial class App : Application
         _autoCollapseAfterDropTimer.Tick += (_, _) =>
         {
             _autoCollapseAfterDropTimer.Stop();
-            if (_shelfStore is { IsEmpty: false }
-                && _viewModel is { IsDragOver: false, IsOperationRunning: false }
+            if (_viewModel is { IsDragOver: false, IsOperationRunning: false }
                 && !IsChildDialogOpen())
             {
                 CollapseToEdgeTab();
@@ -140,7 +146,6 @@ public partial class App : Application
         {
             _peekLeaveTimer.Stop();
             if (_shelfWindow is { IsVisible: true, IsMouseOver: false }
-                && _shelfStore is { IsEmpty: false }
                 && _viewModel is { IsDragOver: false, IsOperationRunning: false }
                 && !IsChildDialogOpen()
                 && ((_isCollapsed && _viewModel.IsPeeking) || _viewModel.Settings.AutoHideAfterDrop))
@@ -277,7 +282,7 @@ public partial class App : Application
 
         _shelfWindow.PeekMouseLeft += (_, _) =>
         {
-            if (_isCollapsed && _viewModel.IsPeeking)
+            if ((_isCollapsed && _viewModel.IsPeeking) || _viewModel.Settings.AutoHideAfterDrop)
             {
                 _peekLeaveTimer?.Stop();
                 _peekLeaveTimer?.Start();
@@ -296,8 +301,7 @@ public partial class App : Application
 
         _shelfWindow.DragOutCompleted += (_, _) =>
         {
-            if (_shelfStore is { IsEmpty: false }
-                && ((_isCollapsed && _viewModel.IsPeeking) || _viewModel.Settings.AutoHideAfterDrop))
+            if ((_isCollapsed && _viewModel.IsPeeking) || _viewModel.Settings.AutoHideAfterDrop)
             {
                 _peekLeaveTimer?.Stop();
                 _peekLeaveTimer?.Start();
@@ -503,14 +507,6 @@ public partial class App : Application
         }
 
         _trayService?.SyncState(_viewModel.Settings, _shelfStore.TotalLeafCount);
-
-        if (_shelfStore.IsEmpty && _isCollapsed)
-        {
-            _isCollapsed = false;
-            _viewModel.IsPeeking = false;
-            _edgeTabWindow?.Hide();
-            _shelfWindow?.Hide();
-        }
     }
 
     private void OnSettingsUpdated()
@@ -723,12 +719,6 @@ public partial class App : Application
 
         _autoCollapseAfterDropTimer?.Stop();
         _peekLeaveTimer?.Stop();
-
-        if (_shelfStore.IsEmpty)
-        {
-            HideAll();
-            return;
-        }
 
         double centerY = _shelfWindow.IsVisible
             ? _shelfWindow.Top + (_shelfWindow.ActualHeight / 2.0)

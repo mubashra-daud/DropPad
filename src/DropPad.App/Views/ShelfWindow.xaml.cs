@@ -147,7 +147,7 @@ public partial class ShelfWindow : Window
 
     private void Window_MouseEnter(object sender, MouseEventArgs e)
     {
-        if (_viewModel.IsPeeking)
+        if (_viewModel.IsPeeking || _viewModel.Settings.AutoHideAfterDrop)
         {
             PeekMouseEntered?.Invoke(this, EventArgs.Empty);
         }
@@ -155,7 +155,7 @@ public partial class ShelfWindow : Window
 
     private void Window_MouseLeave(object sender, MouseEventArgs e)
     {
-        if (_viewModel.IsPeeking && !_isDraggingOut && !_viewModel.IsDragOver)
+        if ((_viewModel.IsPeeking || _viewModel.Settings.AutoHideAfterDrop) && !_isDraggingOut && !_viewModel.IsDragOver)
         {
             PeekMouseLeft?.Invoke(this, EventArgs.Empty);
         }
